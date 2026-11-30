@@ -1453,3 +1453,60 @@ Filters (set on the event node, or as `key=value` after `---@on`):
 
 - `scope` (Scope): blank for any, `server`, `global`.
 - `kind` (Kind): blank for any, `player`, `ip`, `range`.
+
+### YokeLink handshake
+
+The mod shook hands with the panel: when it loads (server start, map change) and again whenever it lost its key. Only on servers with YokeLink.
+
+In Lua: `---@on pavlov.yokelink_handshake`
+
+| Field | Type | What it is |
+|---|---|---|
+| `mod_version` | Text | Mod version. |
+| `boot` | Text | Changes each time the mod loads. |
+| `port` | Number | Game port. |
+| `handshakes` | Number | How many this link has had. |
+| `restarted` | Yes/no | True when the boot id is new: the mod started rather than reconnected. |
+
+### YokeLink report
+
+Anything the mod sent: every report, answers and heartbeats included. Filter by type to hear one kind. Only on servers with YokeLink.
+
+In Lua: `---@on pavlov.yokelink_report`
+
+| Field | Type | What it is |
+|---|---|---|
+| `type` | Text | What it is, for example player.position. |
+| `data` | JSON | The report without its type. |
+
+Filters (set on the event node, or as `key=value` after `---@on`):
+
+- `type` (Type): Blank matches anything. * matches any run of characters.
+
+### YokeLink heartbeat
+
+A heartbeat from the mod (a report whose type ends in heartbeat): it is alive and sending. Only on servers with YokeLink.
+
+In Lua: `---@on pavlov.yokelink_heartbeat`
+
+| Field | Type | What it is |
+|---|---|---|
+| `type` | Text | Type. |
+| `data` | JSON | Data. |
+
+### YokeLink answer
+
+The mod answered one of its commands (getPlayerPosition and the like). Not sent to the graph or script that asked: that one already has the answer. Only on servers with YokeLink.
+
+In Lua: `---@on pavlov.yokelink_reply`
+
+| Field | Type | What it is |
+|---|---|---|
+| `type` | Text | The answer type, for example player.position. |
+| `command` | Text | The command it answers, for example getPlayerPosition. |
+| `value` | Value | The answer, tidied: a list of ids, {x, y, z}, a number, or named values such as {inventory, slots}, {username, steamID, uid}, {armour, helmet} or {alive, spectating, moving, in_vehicle, seat}. |
+| `data` | JSON | The report as the mod sent it, without its type. |
+
+Filters (set on the event node, or as `key=value` after `---@on`):
+
+- `type` (Answer): blank for any, `game.playerlist`, `players.list`, `player.position`, `player.team`, `player.health`, `player.items`, `player.hands.position`, `player.info` (who a player is, and their state), `player.bodyinfo`, `player.armour`.
