@@ -18,7 +18,7 @@ Scripts and graphs work together:
 
 New to Lua? Read [Lua in ten minutes](#lua-in-ten-minutes) first. Already
 know it? Jump to [Event handlers](#event-handlers) and
-[Calling the panel: yoke](#calling-the-panel-yoke).
+[Calling the panel](#calling-the-panel).
 
 ## The Scripts tab
 
@@ -53,13 +53,13 @@ changed in the editor for you to check and save.
 ### The editor
 
 The editor is the one VS Code is built on, set up for this panel's Lua. It
-knows your server: every `yoke` function and the permission it needs, every
+knows your server: every panel function and the permission it needs, every
 event and what it carries, your graph functions, and the functions your
 other scripts export.
 
 - **Completions as you type**, including the fields of `event` in a handler,
   the names after `---@on`, the scripts you can `require`, and the names a
-  `yoke.x.y{ ... }` table takes. Ctrl+Space asks for them at any time.
+  `x.y{ ... }` table takes. Ctrl+Space asks for them at any time.
 - **Documentation on hover**, and the parameters of a function as you call it.
 - **Mistakes underlined as you type**: red for errors, yellow for warnings.
   It catches typos in names ("did you mean"), Lua features that do not exist
@@ -103,7 +103,7 @@ one to jump to it), **Output** (what saves, checks and runs said) and
 **Find** (search and replace across scripts).
 
 **Saving** also has the panel check the script: that it compiles, that the
-person saving holds every permission its `yoke` calls need, and that it does
+person saving holds every permission its panel calls need, and that it does
 not contain anything that is not allowed. If something is wrong, the save is
 refused and the problems are marked in the editor.
 
@@ -237,7 +237,7 @@ That is enough to read every example in this guide. The
 ---@on manual
 function run(event)
     print("Run by " .. tostring(event.by))
-    yoke.server.command("say Hello from Lua")
+    server.command("say Hello from Lua")
 end
 ```
 
@@ -259,8 +259,8 @@ above it, with no blank line between:
 ```lua
 ---@on server.crashed
 function on_crash(event)
-    yoke.web.discord("https://discord.com/api/webhooks/...", "The server crashed.")
-    yoke.server.start()
+    web.discord("https://discord.com/api/webhooks/...", "The server crashed.")
+    server.start()
 end
 ```
 
@@ -379,9 +379,9 @@ list its arrow outputs with `---@branch`, and pick one with `branch("name")`:
 ---@param name string
 ---@branch allowed, banned
 function check_player(name)
-    local file = yoke.file.read{ path = "/banned.txt", parser = "lines" }
+    local banlist = file.read{ path = "/banned.txt", parser = "lines" }
 
-    for _, banned in ipairs(file.data) do
+    for _, banned in ipairs(banlist.data) do
         if banned == name then
             branch("banned")
             return
@@ -405,24 +405,53 @@ listed. `branch` does not end the function by itself; `return` does.
 - Switch a script off and its functions disappear from the browser; graphs
   that use them fail until it is back on.
 
-## Calling the panel: yoke
+## Calling the panel
 
-Everything a graph can do, a script does through `yoke`. Every node is a
-function named after its group and its job:
+Everything a graph can do, a script does by calling a function. Every node is
+a global function named after its group and its job:
 
 ```lua
-yoke.server.command("say Restarting soon")
-yoke.server.restart()
+server.command("say Restarting soon")
+server.restart()
 
-local status = yoke.server.status()
+local status = server.status()
 print(status.state, status.cpu, status.memory)
 
-local file = yoke.file.read{ path = "/server.properties", parser = "keyvalue" }
-print(file.data["max-players"])
+local props = file.read{ path = "/server.properties", parser = "keyvalue" }
+print(props.data["max-players"])
 ```
 
 The [Lua function reference](reference/lua-api.md) lists every one, with
 its arguments, settings and results.
+
+A few names are not the node's own key. Lua already has a `math.random`, so
+the Random number node is `math.random_between` (the other math nodes sit
+beside Lua's own `math.floor`, `math.max` and the rest), and on a Pavlov
+server the YokeLink functions are `pavlov.player_list`, `pavlov.ping` and so
+on, without "yokelink".
+
+### Older scripts: yoke.
+
+Before November 2026 every function lived under a table called `yoke`:
+`yoke.server.command("say hi")`, `yoke.vars.get(...)`,
+`yoke.pavlov.yokelink.player_list()`. Those still work, so nothing you wrote
+breaks, but they are **deprecated**:
+
+- the first time a run uses one, the run log says what to write instead
+  ("Deprecated: yoke.server.… still works, but write server.… instead");
+- saving the script warns on that line (a warning, not an error);
+- the editor strikes the name through and shows the new one on hover.
+
+To move a script over, delete `yoke.` in front of the name:
+`yoke.server.command` becomes `server.command`, `yoke.wait(5)` becomes
+`wait(5)`. The same goes for the old `yokelink` table: see
+[YokeLink helpers](reference/lua-api.md#yokelink-helpers-getplayerlist-player-rcon).
+
+Because the functions are globals now, do not give a variable the name of a
+group (`text`, `list`, `file`, `data`, `server`, `time` and so on), or your
+variable hides it in that part of the script. Use `local f = file.read(...)`,
+not `local file = file.read(...)`. The editor warns if you assign a global
+with one of these names.
 
 ### Passing values
 
@@ -431,40 +460,40 @@ Pass values **in order**, or **by name** in one table (use `{ }` instead of
 only be passed by name:
 
 ```lua
-yoke.file.write("/motd.txt", "Welcome!")                          -- in order
-yoke.file.write{ path = "/log.txt", content = "line\n", mode = "append" } -- by name
+file.write("/motd.txt", "Welcome!")                          -- in order
+file.write{ path = "/log.txt", content = "line\n", mode = "append" } -- by name
 ```
 
 Values you leave out get the node's default.
 
 One thing to watch: a single table with named fields is always read as
 "values by name". So when a function's value is itself a record, such as
-the data for `yoke.json.stringify`, wrap it by name:
+the data for `json.stringify`, wrap it by name:
 
 ```lua
 local record = { name = "Ash", score = 12 }
 
-yoke.json.stringify(record)            -- wrong: read as fields "name" and "score"
-yoke.json.stringify{ data = record }   -- right
+json.stringify(record)            -- wrong: read as fields "name" and "score"
+json.stringify{ data = record }   -- right
 ```
 
 Lists (`{ "a", "b" }`) are not affected.
 
 ### What comes back
 
-- A function with **one** result returns it: `local ok = yoke.web.discord(url, "Hi")`.
+- A function with **one** result returns it: `local ok = web.discord(url, "Hi")`.
 - A function with **several** returns them as **one table**:
-  `local file = yoke.file.read("/a.txt")` then `file.content`, `file.size`.
+  `local f = file.read("/a.txt")` then `f.content`, `f.size`.
 - A function with **no** results returns nothing.
 - Data from JSON comes back as tables; lists count from 1 in Lua.
 
 ### When it fails
 
-A `yoke` call that cannot do its job raises a Lua error, which ends the run
+A panel function that cannot do its job raises a Lua error, which ends the run
 as Failed with the reason. To carry on instead, use `pcall`:
 
 ```lua
-local ok, err = pcall(yoke.server.backup, "before-update")
+local ok, err = pcall(server.backup, "before-update")
 
 if not ok then
     print("Backup failed: " .. tostring(err))
@@ -473,7 +502,7 @@ end
 
 ### Permissions
 
-A `yoke` call needs the same permission as its node, and it is checked
+A panel function needs the same permission as its node, and it is checked
 against **whoever last saved the script**. Saving tells you if you are
 missing one. Calls are checked again when they run.
 
@@ -482,15 +511,16 @@ missing one. Calls are checked again when they run.
 | Helper | Does |
 |---|---|
 | `print(...)` | Writes a line to the run log. Values are separated by tabs. Up to 50 lines each time the panel calls into your script. |
-| `yoke.log(...)` | The same as `print`. |
-| `yoke.wait(seconds)` | Pauses. All waits in one run add up to 300 seconds at most. |
-| `yoke.stop(reason)` | Ends the run now, as **Stopped**, with the reason. |
-| `yoke.vars.get(name, default, shared)` | A value kept between runs, or `default` when there is none. Also returns whether it existed. |
-| `yoke.vars.set(name, value, shared)` | Keeps a value between runs. |
-| `yoke.vars.delete(name, shared)` | Forgets it. |
+| `log(...)` | The same as `print`. |
+| `wait(seconds)` | Pauses. All waits in one run add up to 300 seconds at most. |
+| `stop(reason)` | Ends the run now, as **Stopped**, with the reason. |
+| `dump(value)` | Any value as readable text, tables included: `print(dump(player))`. |
+| `vars.get(name, default, shared)` | A value kept between runs, or `default` when there is none. Also returns whether it existed. |
+| `vars.set(name, value, shared)` | Keeps a value between runs. |
+| `vars.delete(name, shared)` | Forgets it. |
 | `branch(name)` | Picks the arrow output an exported function leaves by. |
 
-For `yoke.vars`, `shared` decides who sees the value:
+For `vars`, `shared` decides who sees the value:
 
 - Pass `true` to keep it for the **whole server**: every graph and script
   sees the same value. This is usually what you want.
@@ -500,12 +530,12 @@ For `yoke.vars`, `shared` decides who sees the value:
 
 ```lua
 
-local count = yoke.vars.get("restarts", 0, true)
-yoke.vars.set("restarts", count + 1, true)
+local count = vars.get("restarts", 0, true)
+vars.set("restarts", count + 1, true)
 ```
 
 To add to a number safely when two runs might do it at once, use
-`yoke.data.add_to_variable{ key = "restarts", by = 1, scope = "server" }`.
+`data.add_to_variable{ key = "restarts", by = 1, scope = "server" }`.
 
 ## Sharing code between scripts
 
@@ -561,15 +591,15 @@ value`. The usual causes:
 | `attempt to index a nil value` | You read `x.field` but `x` is `nil`. Check the name, or that a file or event field exists. |
 | `attempt to concatenate a nil value` | You joined text with `..` and one side was `nil`. Wrap it: `tostring(value)`. |
 | `attempt to call a nil value` | A function name is misspelled, or `require` was not done. |
-| `yoke.x.y is not a function on this server` | That node does not exist here (a typo, or a game or Discord function on a server without it). |
+| `x.y is not a function on this server` | That node does not exist here (a typo, or a game or Discord function on a server without it). |
 | `... has no "name"` | You passed a field by name that the function does not take. The message lists what it does take. |
 
 Tips:
 
 - `print` anything you want to see; it lands in the run's log.
 - `error("message")` fails on purpose. `pcall` catches errors from `error`
-  and from `yoke` calls.
-- `pcall` cannot catch `yoke.stop()` or a run going over a limit. Those
+  and from panel functions.
+- `pcall` cannot catch `stop()` or a run going over a limit. Those
   always end the run.
 - **Check** (Ctrl+Shift+B) asks the panel about problems without saving.
 
@@ -577,18 +607,18 @@ Tips:
 
 Scripts run in a sandbox, so they cannot harm the panel or other servers:
 
-- No files except through `yoke.file.*`, which works inside your server's
+- No files except through `file.*`, which works inside your server's
   folder.
-- No network except `yoke.web.request` (https to public sites) and the
+- No network except `web.request` (https to public sites) and the
   Discord functions.
 - No `io`, `os.execute`, `load`, `loadstring`, `dofile`, `package`,
   `coroutine` or `debug`. `os` has only `time`, `date`, `clock` and
   `difftime`.
 - Nothing is remembered between runs except what you keep with
-  `yoke.vars` (or files you write).
+  `vars` (or files you write).
 - Each time the panel calls into your script it gets 100 milliseconds of
-  processor time (time spent inside `yoke` calls does not count), 16 MB of
-  memory and up to 100 `yoke` calls. Runs also have the usual run limits:
+  processor time (time spent inside panel calls does not count), 16 MB of
+  memory and up to 100 panel calls. Runs also have the usual run limits:
   1,000 steps, 60 seconds of work and 300 seconds of waiting.
 
 The [limits page](09-limits-and-troubleshooting.md) has all the numbers.
@@ -602,7 +632,7 @@ thing:
   function;
 - Branch, Switch, For each, Repeat and Try become Lua's own `if`, `for` and
   `pcall`;
-- every other node becomes its `yoke.*` call (or `graphs.*`, or a
+- every other node becomes a call to its function, such as `server.command` (or `graphs.*`, or a
   `require`).
 
 Before it makes the script, it lists anything that has no Lua form (such as
