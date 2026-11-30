@@ -9,8 +9,8 @@ gentler start, read [Lua scripting](06-lua-scripting.md) first.
 - [How a script is laid out](#how-a-script-is-laid-out)
 - [Doc comment tags](#doc-comment-tags)
 - [What the panel adds](#what-the-panel-adds)
-- [The yoke helpers](#the-yoke-helpers)
-- [Calling yoke functions](#calling-yoke-functions)
+- [The helpers](#the-helpers)
+- [Calling the panel's functions](#calling-the-panels-functions)
 - [Values between Lua and the panel](#values-between-lua-and-the-panel)
 - [The language](#the-language)
 - [String patterns](#string-patterns)
@@ -49,8 +49,8 @@ end
 ---@return number warnings
 function warn(player)
     local key = "warnings:" .. clean(player)
-    local count = yoke.vars.get(key, 0, true) + 1
-    yoke.vars.set(key, count, true)
+    local count = vars.get(key, 0, true) + 1
+    vars.set(key, count, true)
 
     return count
 end
@@ -64,7 +64,7 @@ end
 Code at the top level (outside functions) runs each time the panel loads the
 script to call one of its functions. Keep it to `require`, constants and
 local helper functions. Nothing it sets is kept between runs; use
-`yoke.vars` for that.
+`vars` for that.
 
 ## Doc comment tags
 
@@ -151,37 +151,41 @@ On top of standard Lua, every script can use:
 
 | Name | What it is |
 |---|---|
-| `yoke` | Every node on your server as a function: `yoke.server.command(...)`. Plus the helpers below. [Every function](reference/lua-api.md). |
+| `server`, `file`, `text`, `pavlov`, ... | Every node on your server as a global function, grouped by name: `server.command(...)`. [Every function](reference/lua-api.md). Lua's own `math` gains the math nodes (the Random number node is `math.random_between`). |
+| `vars`, `log`, `wait`, `stop`, `dump` | The [helpers](#the-helpers) below. |
+| `yoke` | The old way to reach all of the above, `yoke.server.command(...)`. Still works, deprecated. |
 | `graphs` | Your [graph functions](04-graph-functions.md): `graphs.name(...)`. |
 | `require(name)` | Another script's exported functions, as a table. The script must be on. |
 | `branch(name)` | In an exported function with `---@branch`: which arrow output the node leaves by. Must be one of the declared names. The first one is used if you never call it. |
 | `print(...)` | A line in the run log. |
 | `event` | In a handler, the same table as its argument. Empty in exported functions. |
+| `getPlayerList`, `Player`, `rcon`, ... | On a Pavlov VR server with YokeLink: the mod's commands as functions, players as objects (`getPlayerList()[1].Position.x`, `p.Armour`, `p:kick()`), raw RCON, and `pavlov.is_responding()` to check the link. [YokeLink helpers](reference/lua-api.md#yokelink-helpers-getplayerlist-player-rcon). |
 
-## The yoke helpers
+## The helpers
 
 | Helper | Returns | Does |
 |---|---|---|
-| `yoke.log(...)` | nothing | The same as `print`. |
-| `yoke.wait(seconds)` | nothing | Pauses the run. Waits add up to at most 300 seconds per run. |
-| `yoke.stop(reason)` | does not return | Ends the run as **Stopped**. `pcall` cannot catch it. |
-| `yoke.vars.get(name, default, shared)` | value, exists | A value kept between runs. `default` when there is none; `exists` says whether there was one. |
-| `yoke.vars.set(name, value, shared)` | nothing | Keeps a value: text, a number, a boolean or a table. |
-| `yoke.vars.delete(name, shared)` | nothing | Forgets it. |
+| `log(...)` | nothing | The same as `print`. |
+| `wait(seconds)` | nothing | Pauses the run. Waits add up to at most 300 seconds per run. |
+| `stop(reason)` | does not return | Ends the run as **Stopped**. `pcall` cannot catch it. |
+| `dump(value)` | text | Any value as readable text, tables included (a few levels deep). |
+| `vars.get(name, default, shared)` | value, exists | A value kept between runs. `default` when there is none; `exists` says whether there was one. |
+| `vars.set(name, value, shared)` | nothing | Keeps a value: text, a number, a boolean or a table. |
+| `vars.delete(name, shared)` | nothing | Forgets it. |
 
 `shared = true` keeps the value for the whole server, shared by every graph
 and script. Without it, the value belongs to the graph the run is in (for a
 handler, the script's handlers). Values are visible and editable on the
 **Variables** tab.
 
-## Calling yoke functions
+## Calling the panel's functions
 
 ```lua
 -- In order:
-yoke.file.write("/motd.txt", "Welcome!")
+file.write("/motd.txt", "Welcome!")
 
 -- By name, in one table (note the braces). Settings only work this way:
-yoke.file.write{ path = "/log.txt", content = "line\n", mode = "append" }
+file.write{ path = "/log.txt", content = "line\n", mode = "append" }
 ```
 
 - **Arguments** go in the order the reference lists them, or by name in one
@@ -189,13 +193,13 @@ yoke.file.write{ path = "/log.txt", content = "line\n", mode = "append" }
 - **Settings** (the choices on a node's side panel) can only be given by
   name.
 - **A single record** (a table with named fields) is always read as values by
-  name, so pass a record by name: `yoke.json.stringify{ data = record }`.
+  name, so pass a record by name: `json.stringify{ data = record }`.
 - **Results**: one result comes back as a value; several as one table with a
   field per result; none as nothing.
 - **Branches**: the two functions that choose a path (Pavlov's lift ban
   functions) return the path's name as a second value.
 - **Errors**: a call that fails raises a Lua error starting with the
-  function's name, then the reason (`yoke.file.read: ...`). Catch it with
+  function's name, then the reason (`file.read: ...`). Catch it with
   `pcall`.
 - **Permissions**: each call needs its node's permission, held by whoever
   last saved the script.
@@ -221,8 +225,8 @@ as a key (`counts["76561198000000000"]`), comes back from the panel as a
 **number** key, so looking it up with the text no longer finds it. Put a
 letter in front (`counts["id" .. uid]`) when you key a kept table by ids.
 
-When a value goes into a typed pin (an exported function's output, a `yoke`
-argument) it is converted the same forgiving way as in graphs: the text
+When a value goes into a typed pin (an exported function's output, a panel
+function's argument) it is converted the same forgiving way as in graphs: the text
 `"12"` into a number pin becomes 12.
 
 ## The language
@@ -372,7 +376,7 @@ Metatables (`setmetatable`, `getmetatable`) work as in standard Lua.
 
 `string.find`, `match`, `gmatch` and `gsub` use **Lua patterns**, which look
 like regular expressions but are simpler. (For real regular expressions, use
-`yoke.text.regex` or `yoke.text.replace{ ..., regex = true }`.)
+`text.regex` or `text.replace{ ..., regex = true }`.)
 
 | Pattern | Matches |
 |---|---|
@@ -434,7 +438,9 @@ decimals, `%5d` padded, `%q` quoted, `%x` hex, `%%` a percent sign.
 `tan`, `tanh`, and the values `math.pi` and `math.huge`.
 
 `math.random()` gives 0 up to 1, `math.random(6)` 1 to 6,
-`math.random(5, 10)` 5 to 10.
+`math.random(5, 10)` 5 to 10. The panel's math nodes (`math.round`, `math.clamp`,
+`math.percent`, `math.calc`) are added beside these, and its Random number node
+is `math.random_between`, since Lua's `math.random` keeps its own name.
 
 ### os
 
@@ -448,14 +454,14 @@ Only time:
 | `os.difftime(t2, t1)` | Seconds between two times. |
 
 For more time handling (time zones, adding days, "5 minutes ago") use
-`yoke.time.*`.
+`time.*`.
 
 ## What is not available
 
 | Not here | Instead |
 |---|---|
-| `io`, `os.remove`, `os.rename`, `dofile`, `loadfile` | `yoke.file.*` for files in your server's folder; `require` for other scripts |
-| `os.execute`, `os.getenv`, `os.exit`, `os.tmpname` | `yoke.server.command` for the console; `yoke.stop` to end a run |
+| `io`, `os.remove`, `os.rename`, `dofile`, `loadfile` | `file.*` for files in your server's folder; `require` for other scripts |
+| `os.execute`, `os.getenv`, `os.exit`, `os.tmpname` | `server.command` for the console; `stop` to end a run |
 | `load`, `loadstring`, `string.dump` | Not available |
 | `package`, `module` | A script is already a module: use `---@export` and `require` |
 | `coroutine`, `debug`, `collectgarbage`, `setfenv`, `getfenv` | Not available |
@@ -464,7 +470,7 @@ For more time handling (time zones, adding days, "5 minutes ago") use
 | `math.type`, `math.tointeger`, `math.maxinteger` | `math.floor` |
 | `string.pack`, `utf8`, `bit32`, `rawlen` | Not available; `#` for length |
 
-The web is reachable only through `yoke.web.request` (https, public sites)
+The web is reachable only through `web.request` (https, public sites)
 and the Discord functions.
 
 ## Limits
@@ -473,13 +479,13 @@ and the Discord functions.
 |---|---|
 | Scripts per server | 25 |
 | Size of a script | 64 KB |
-| Processor time each time the panel calls into a script | 100 ms (time inside `yoke` calls not counted) |
+| Processor time each time the panel calls into a script | 100 ms (time inside panel calls not counted) |
 | Memory each time the panel calls into a script | 16 MB |
-| `yoke` calls each time the panel calls into a script | 100 |
+| Panel function calls each time the panel calls into a script | 100 |
 | `print` lines kept each time | 50 |
-| Steps per run (each `yoke` call counts) | 1,000 |
+| Steps per run (each panel function call counts) | 1,000 |
 | Working time per run | 60 seconds |
-| Waiting per run (`yoke.wait`) | 300 seconds |
+| Waiting per run (`wait`) | 300 seconds |
 | Graph functions calling each other | 8 deep |
 
 "Each time the panel calls into a script" means one handler run, or one
