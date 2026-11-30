@@ -1,47 +1,56 @@
 # Lua function reference
 
-Every `yoke.*` function a script can call, generated from the same list the editor
-completes from. Each one does exactly what the node of the same name does in a graph.
+Every panel function a script can call, generated from the same list the editor
+completes from. Each one does exactly what the node of the same name does in a graph,
+and each is a global, named after its node: `server.command`, `file.read`, `pavlov.kick`.
 
-How to call them, in short (the [Lua scripting guide](../06-lua-scripting.md#calling-the-panel-yoke)
+How to call them, in short (the [Lua scripting guide](../06-lua-scripting.md#calling-the-panel)
 has the long version):
 
-- Pass values in order, `yoke.server.command("say hi")`, or by name in one table,
-  `yoke.server.command{ command = "say hi" }`. Settings can only be passed by name.
+- Pass values in order, `server.command("say hi")`, or by name in one table,
+  `server.command{ command = "say hi" }`. Settings can only be passed by name.
 - A function with one result returns it. One with several returns a table:
-  `local file = yoke.file.read("a.txt")` then `file.content`, `file.size`.
+  `local f = file.read("a.txt")` then `f.content`, `f.size`.
 - A function that fails raises a Lua error. Catch it with `pcall` if you want to carry on.
 - The permission listed is the one the person who last saved the script needs.
 
-The helpers `yoke.vars`, `yoke.wait`, `yoke.stop` and `yoke.log` are in the
-[Lua language reference](../07-lua-reference.md#the-yoke-helpers).
+The helpers `vars`, `wait`, `stop`, `log` and `dump` are in the
+[Lua language reference](../07-lua-reference.md#the-helpers).
+
+> **Older scripts.** Every function is still reachable the old way, as `yoke.` and its
+> name (`yoke.server.command`). That works but is deprecated: the run log says what to
+> write instead, saving the script warns, and the editor strikes it through.
+
+On a Pavlov VR server with YokeLink, scripts also get `getPlayerList`, `Player` and
+`rcon`, and the YokeLink functions on `pavlov`: see
+[YokeLink helpers](#yokelink-helpers-getplayerlist-player-rcon).
 
 ## Contents
 
-- [Server: yoke.server](#server-yokeserver)
-- [Startup variables: yoke.startup](#startup-variables-yokestartup)
-- [Schedules: yoke.schedule](#schedules-yokeschedule)
-- [Files: yoke.file](#files-yokefile)
-- [Databases: yoke.db](#databases-yokedb)
-- [Data and kept values: yoke.data](#data-and-kept-values-yokedata)
-- [Text: yoke.text](#text-yoketext)
-- [Math: yoke.math](#math-yokemath)
-- [Lists: yoke.list](#lists-yokelist)
-- [JSON: yoke.json](#json-yokejson)
-- [Time: yoke.time](#time-yoketime)
-- [Logic: yoke.logic](#logic-yokelogic)
-- [Web: yoke.web](#web-yokeweb)
-- [Discord: yoke.discord](#discord-yokediscord)
-- [Pavlov VR: yoke.pavlov](#pavlov-vr-yokepavlov)
+- [Server: server](#server-server)
+- [Startup variables: startup](#startup-variables-startup)
+- [Schedules: schedule](#schedules-schedule)
+- [Files: file](#files-file)
+- [Databases: db](#databases-db)
+- [Data and kept values: data](#data-and-kept-values-data)
+- [Text: text](#text-text)
+- [Math: math](#math-math)
+- [Lists: list](#lists-list)
+- [JSON: json](#json-json)
+- [Time: time](#time-time)
+- [Logic: logic](#logic-logic)
+- [Web: web](#web-web)
+- [Discord: discord](#discord-discord)
+- [Pavlov VR: pavlov](#pavlov-vr-pavlov)
 
-## Server: yoke.server
+## Server: server
 
-### yoke.server.allocations
+### server.allocations
 
 **List allocations.** The server's network allocations, the primary one first.
 
 ```lua
-local result = yoke.server.allocations()
+local result = server.allocations()
 ```
 
 Returns a table with:
@@ -51,12 +60,12 @@ Returns a table with:
 
 Needs the `allocation.read` permission.
 
-### yoke.server.backup
+### server.backup
 
 **Make backup.** Starts a backup, as the Backups tab does. Fails when the server is at its backup limit.
 
 ```lua
-local result = yoke.server.backup(name, ignored)
+local result = server.backup(name, ignored)
 ```
 
 | Argument | Type | Notes |
@@ -72,12 +81,12 @@ Returns a table with:
 
 Needs the `backup.create` permission.
 
-### yoke.server.backups
+### server.backups
 
 **List backups.** The server's backups, newest first.
 
 ```lua
-local result = yoke.server.backups()
+local result = server.backups()
 ```
 
 Returns a table with:
@@ -87,12 +96,12 @@ Returns a table with:
 
 Needs the `backup.read` permission.
 
-### yoke.server.command
+### server.command
 
 **Send command.** Types a command into the server console. The server has to be running.
 
 ```lua
-yoke.server.command(command)
+server.command(command)
 ```
 
 | Argument | Type | Notes |
@@ -103,12 +112,12 @@ Returns nothing.
 
 Needs the `control.console` permission.
 
-### yoke.server.info
+### server.info
 
 **Server info.** What the panel knows about this server: name, address, limits, egg, status.
 
 ```lua
-local result = yoke.server.info()
+local result = server.info()
 ```
 
 Returns a table with:
@@ -129,24 +138,24 @@ Returns a table with:
 - `status` (string): Blank when installed and not suspended.
 - `data` (table): Everything.
 
-### yoke.server.kill
+### server.kill
 
 **Kill server.** Kills the server process at once. Unsaved game state is lost.
 
 ```lua
-yoke.server.kill()
+server.kill()
 ```
 
 Returns nothing.
 
 Needs the `control.stop` permission.
 
-### yoke.server.note
+### server.note
 
 **Activity note.** Writes a line to the server's Activity tab, so people can see what the graph did.
 
 ```lua
-yoke.server.note(message)
+server.note(message)
 ```
 
 | Argument | Type | Notes |
@@ -155,36 +164,36 @@ yoke.server.note(message)
 
 Returns nothing.
 
-### yoke.server.restart
+### server.restart
 
 **Restart server.** Restarts the server, as the Restart button does.
 
 ```lua
-yoke.server.restart()
+server.restart()
 ```
 
 Returns nothing.
 
 Needs the `control.restart` permission.
 
-### yoke.server.start
+### server.start
 
 **Start server.** Starts the server, as the Start button does.
 
 ```lua
-yoke.server.start()
+server.start()
 ```
 
 Returns nothing.
 
 Needs the `control.start` permission.
 
-### yoke.server.status
+### server.status
 
 **Server status.** Asks Wings how the server is doing right now: state, CPU, memory, disk, uptime.
 
 ```lua
-local result = yoke.server.status()
+local result = server.status()
 ```
 
 Returns a table with:
@@ -198,24 +207,24 @@ Returns a table with:
 - `network_in` (number): Network in (bytes)
 - `network_out` (number): Network out (bytes)
 
-### yoke.server.stop
+### server.stop
 
 **Stop server.** Stops the server gracefully, as the Stop button does.
 
 ```lua
-yoke.server.stop()
+server.stop()
 ```
 
 Returns nothing.
 
 Needs the `control.stop` permission.
 
-### yoke.server.users
+### server.users
 
 **List users.** The people with access to this server: the owner and every subuser.
 
 ```lua
-local result = yoke.server.users()
+local result = server.users()
 ```
 
 Returns a table with:
@@ -225,14 +234,14 @@ Returns a table with:
 
 Needs the `user.read` permission.
 
-## Startup variables: yoke.startup
+## Startup variables: startup
 
-### yoke.startup.get
+### startup.get
 
 **Get startup variable.** The value of one of the server's startup variables, by its environment name (SERVER_NAME, MAX_PLAYERS).
 
 ```lua
-local result = yoke.startup.get(variable)
+local result = startup.get(variable)
 ```
 
 | Argument | Type | Notes |
@@ -247,12 +256,12 @@ Returns a table with:
 
 Needs the `startup.read` permission.
 
-### yoke.startup.set
+### startup.set
 
 **Set startup variable.** Changes one of the server's startup variables. Takes effect on the next start. Only variables the Startup tab lets users edit.
 
 ```lua
-local old = yoke.startup.set(variable, value)
+local old = startup.set(variable, value)
 ```
 
 | Argument | Type | Notes |
@@ -264,14 +273,14 @@ Returns `old` (string): Old value.
 
 Needs the `startup.update` permission.
 
-## Schedules: yoke.schedule
+## Schedules: schedule
 
-### yoke.schedule.run
+### schedule.run
 
 **Run schedule.** Runs one of the server's schedules now, by name, as its Run now button does.
 
 ```lua
-yoke.schedule.run(name)
+schedule.run(name)
 ```
 
 | Argument | Type | Notes |
@@ -282,14 +291,14 @@ Returns nothing.
 
 Needs the `schedule.update` permission.
 
-## Files: yoke.file
+## Files: file
 
-### yoke.file.copy
+### file.copy
 
 **Copy file.** Makes a copy of a file next to it, as the Files tab does ("name copy").
 
 ```lua
-yoke.file.copy(path)
+file.copy(path)
 ```
 
 | Argument | Type | Notes |
@@ -300,12 +309,12 @@ Returns nothing.
 
 Needs the `file.create` permission.
 
-### yoke.file.delete
+### file.delete
 
 **Delete files.** Deletes files or folders. One path per line, or a list.
 
 ```lua
-local count = yoke.file.delete(paths)
+local count = file.delete(paths)
 ```
 
 | Argument | Type | Notes |
@@ -316,12 +325,12 @@ Returns `count` (number): Deleted.
 
 Needs the `file.delete` permission.
 
-### yoke.file.exists
+### file.exists
 
 **File exists.** Whether a file or folder is there, and its size and last change when it is.
 
 ```lua
-local result = yoke.file.exists(path)
+local result = file.exists(path)
 ```
 
 | Argument | Type | Notes |
@@ -337,12 +346,12 @@ Returns a table with:
 
 Needs the `file.read` permission.
 
-### yoke.file.list
+### file.list
 
 **List folder.** What is in a folder.
 
 ```lua
-local result = yoke.file.list(path)
+local result = file.list(path)
 ```
 
 | Argument | Type | Notes |
@@ -358,12 +367,12 @@ Returns a table with:
 
 Needs the `file.read` permission.
 
-### yoke.file.mkdir
+### file.mkdir
 
 **Make folder.** Makes a folder, and the folders on the way to it.
 
 ```lua
-yoke.file.mkdir(path)
+file.mkdir(path)
 ```
 
 | Argument | Type | Notes |
@@ -374,12 +383,12 @@ Returns nothing.
 
 Needs the `file.create` permission.
 
-### yoke.file.pull
+### file.pull
 
 **Download to server.** Has Wings download a file from a URL into a folder on the server. Same rules as the Web request node: https, public hosts, the panel's allow list.
 
 ```lua
-yoke.file.pull(url, directory, filename)
+file.pull(url, directory, filename)
 ```
 
 | Argument | Type | Notes |
@@ -392,12 +401,12 @@ Returns nothing.
 
 Needs the `file.create` permission.
 
-### yoke.file.read
+### file.read
 
 **Read file.** Reads a file and, with a parser chosen, turns it into data: JSON, one item per line, key=value pairs, an INI file, or CSV rows.
 
 ```lua
-local result = yoke.file.read(path)
+local result = file.read(path)
 ```
 
 | Argument | Type | Notes |
@@ -413,12 +422,12 @@ Returns a table with:
 
 Needs the `file.read-content` permission.
 
-### yoke.file.rename
+### file.rename
 
 **Rename or move.** Renames a file or folder, or moves it when the new path is somewhere else.
 
 ```lua
-yoke.file.rename(from, to)
+file.rename(from, to)
 ```
 
 | Argument | Type | Notes |
@@ -430,12 +439,12 @@ Returns nothing.
 
 Needs the `file.update` permission.
 
-### yoke.file.write
+### file.write
 
 **Write file.** Writes text to a file, making it when it does not exist. "Append" adds to the end instead.
 
 ```lua
-local bytes = yoke.file.write(path, content)
+local bytes = file.write(path, content)
 ```
 
 | Argument | Type | Notes |
@@ -448,12 +457,12 @@ Returns `bytes` (number): Bytes written.
 
 Needs the `file.update` permission.
 
-### yoke.file.write_json
+### file.write_json
 
 **Write JSON file.** Writes data to a file as JSON.
 
 ```lua
-yoke.file.write_json(path, data)
+file.write_json(path, data)
 ```
 
 | Argument | Type | Notes |
@@ -466,14 +475,14 @@ Returns nothing.
 
 Needs the `file.update` permission.
 
-## Databases: yoke.db
+## Databases: db
 
-### yoke.db.create
+### db.create
 
 **Create database.** Makes a database for the server, as the Databases tab does, within the server's limit. The name gets the server's prefix.
 
 ```lua
-local result = yoke.db.create(name, remote)
+local result = db.create(name, remote)
 ```
 
 | Argument | Type | Notes |
@@ -491,12 +500,12 @@ Returns a table with:
 
 Needs the `database.create` permission.
 
-### yoke.db.credentials
+### db.credentials
 
 **Database credentials.** Everything needed to connect to one database, password included. For writing a config file or handing to another service.
 
 ```lua
-local result = yoke.db.credentials(name)
+local result = db.credentials(name)
 ```
 
 | Argument | Type | Notes |
@@ -515,12 +524,12 @@ Returns a table with:
 
 Needs the `database.view_password` permission.
 
-### yoke.db.delete
+### db.delete
 
 **Delete database.** Drops a database and its user. Everything in it is gone.
 
 ```lua
-yoke.db.delete(name)
+db.delete(name)
 ```
 
 | Argument | Type | Notes |
@@ -531,12 +540,12 @@ Returns nothing.
 
 Needs the `database.delete` permission.
 
-### yoke.db.info
+### db.info
 
 **Database details.** Where one database lives and who its user is. No password here; that is "Database credentials".
 
 ```lua
-local result = yoke.db.info(name)
+local result = db.info(name)
 ```
 
 | Argument | Type | Notes |
@@ -555,12 +564,12 @@ Returns a table with:
 
 Needs the `database.read` permission.
 
-### yoke.db.list
+### db.list
 
 **Databases.** The databases this server has, as the Databases tab lists them.
 
 ```lua
-local result = yoke.db.list()
+local result = db.list()
 ```
 
 Returns a table with:
@@ -572,12 +581,12 @@ Returns a table with:
 
 Needs the `database.read` permission.
 
-### yoke.db.query
+### db.query
 
 **Run SQL.** Runs one SQL statement on a database as its own user and gives back the rows (SELECT) or how many rows changed (INSERT, UPDATE, DELETE). Use ? for values and link them as Parameters so nothing is pasted into the SQL.
 
 ```lua
-local result = yoke.db.query(sql, params)
+local result = db.query(sql, params)
 ```
 
 | Argument | Type | Notes |
@@ -597,12 +606,12 @@ Returns a table with:
 
 Needs the `database.view_password` permission.
 
-### yoke.db.rotate
+### db.rotate
 
 **Rotate database password.** Gives a database user a new random password and returns it.
 
 ```lua
-local result = yoke.db.rotate(name)
+local result = db.rotate(name)
 ```
 
 | Argument | Type | Notes |
@@ -616,12 +625,12 @@ Returns a table with:
 
 Needs the `database.update` permission.
 
-### yoke.db.tables
+### db.tables
 
 **List tables.** The tables in a database, with how many rows each has (as MySQL estimates it).
 
 ```lua
-local result = yoke.db.tables()
+local result = db.tables()
 ```
 
 | Argument | Type | Notes |
@@ -636,12 +645,12 @@ Returns a table with:
 
 Needs the `database.view_password` permission.
 
-### yoke.db.value
+### db.value
 
 **Query one value.** Runs a SELECT and gives back the first column of the first row: a count, a setting, a name.
 
 ```lua
-local result = yoke.db.value(sql, params)
+local result = db.value(sql, params)
 ```
 
 | Argument | Type | Notes |
@@ -657,14 +666,14 @@ Returns a table with:
 
 Needs the `database.view_password` permission.
 
-## Data and kept values: yoke.data
+## Data and kept values: data
 
-### yoke.data.add_to_variable
+### data.add_to_variable
 
 **Add to variable.** Adds a number to a kept value, starting from zero when there is none. Safe when two runs do it at once.
 
 ```lua
-local value = yoke.data.add_to_variable(key, by)
+local value = data.add_to_variable(key, by)
 ```
 
 | Argument | Type | Notes |
@@ -675,14 +684,14 @@ local value = yoke.data.add_to_variable(key, by)
 
 Returns `value` (number): New value.
 
-### yoke.data.boolean
+### data.boolean
 
 **True or false.** A yes or no to feed into other nodes.
 
 In Lua, write true or false.
 
 ```lua
-local value = yoke.data.boolean(value)
+local value = data.boolean(value)
 ```
 
 | Argument | Type | Notes |
@@ -691,12 +700,12 @@ local value = yoke.data.boolean(value)
 
 Returns `value` (boolean): Value.
 
-### yoke.data.convert
+### data.convert
 
 **Convert.** Reads a value as another type: "12" as a number, a list as JSON text, and so on.
 
 ```lua
-local value = yoke.data.convert(value)
+local value = data.convert(value)
 ```
 
 | Argument | Type | Notes |
@@ -706,12 +715,12 @@ local value = yoke.data.convert(value)
 
 Returns `value` (any): Value.
 
-### yoke.data.delete_variable
+### data.delete_variable
 
 **Delete variable.** Forgets a kept value.
 
 ```lua
-local existed = yoke.data.delete_variable(key)
+local existed = data.delete_variable(key)
 ```
 
 | Argument | Type | Notes |
@@ -721,12 +730,12 @@ local existed = yoke.data.delete_variable(key)
 
 Returns `existed` (boolean): Existed.
 
-### yoke.data.get_variable
+### data.get_variable
 
 **Get variable.** Reads a value kept between runs. "Whole server" values are shared by every graph on this server.
 
 ```lua
-local result = yoke.data.get_variable(key, default)
+local result = data.get_variable(key, default)
 ```
 
 | Argument | Type | Notes |
@@ -740,14 +749,14 @@ Returns a table with:
 - `value` (any): Value.
 - `exists` (boolean): Exists.
 
-### yoke.data.json
+### data.json
 
 **JSON.** Structured data written as JSON, parsed for other nodes.
 
 In Lua, write a table.
 
 ```lua
-local data = yoke.data.json(value)
+local result = data.json(value)
 ```
 
 | Argument | Type | Notes |
@@ -756,14 +765,14 @@ local data = yoke.data.json(value)
 
 Returns `data` (table): Data.
 
-### yoke.data.number
+### data.number
 
 **Number.** A number to feed into other nodes.
 
 In Lua, write the number itself.
 
 ```lua
-local value = yoke.data.number(value)
+local value = data.number(value)
 ```
 
 | Argument | Type | Notes |
@@ -772,24 +781,24 @@ local value = yoke.data.number(value)
 
 Returns `value` (number): Value.
 
-### yoke.data.payload
+### data.payload
 
 **Trigger data.** Everything the trigger produced, as one object. Handy with "Get from JSON".
 
 In a handler, the function's argument already holds this.
 
 ```lua
-local data = yoke.data.payload()
+local result = data.payload()
 ```
 
 Returns `data` (table): Data.
 
-### yoke.data.set_variable
+### data.set_variable
 
 **Set variable.** Keeps a value between runs under a name.
 
 ```lua
-local value = yoke.data.set_variable(key, value)
+local value = data.set_variable(key, value)
 ```
 
 | Argument | Type | Notes |
@@ -800,12 +809,12 @@ local value = yoke.data.set_variable(key, value)
 
 Returns `value` (any): Value.
 
-### yoke.data.template
+### data.template
 
 **Template.** Fills placeholders in text: {{a}} to {{d}} for the inputs, {{trigger.name}} for what set the run off, {{var.name}} and {{shared.name}} for kept values, {{server.name}}, {{server.address}}, {{now}}.
 
 ```lua
-local text = yoke.data.template(template, a, b, c, d)
+local text = data.template(template, a, b, c, d)
 ```
 
 | Argument | Type | Notes |
@@ -818,14 +827,14 @@ local text = yoke.data.template(template, a, b, c, d)
 
 Returns `text` (string): Text.
 
-### yoke.data.text
+### data.text
 
 **Text.** A piece of text to feed into other nodes.
 
 In Lua, write the text itself.
 
 ```lua
-local value = yoke.data.text(value)
+local value = data.text(value)
 ```
 
 | Argument | Type | Notes |
@@ -834,12 +843,12 @@ local value = yoke.data.text(value)
 
 Returns `value` (string): Value.
 
-### yoke.data.type_of
+### data.type_of
 
 **Type of.** Says what kind of value this is: string, number, boolean, list or json.
 
 ```lua
-local type = yoke.data.type_of(value)
+local type = data.type_of(value)
 ```
 
 | Argument | Type | Notes |
@@ -848,14 +857,14 @@ local type = yoke.data.type_of(value)
 
 Returns `type` (string): Type.
 
-## Text: yoke.text
+## Text: text
 
-### yoke.text.case
+### text.case
 
 **Change case.** Upper, lower, Title Case or Sentence case.
 
 ```lua
-local text = yoke.text.case(text)
+local result = text.case(text)
 ```
 
 | Argument | Type | Notes |
@@ -865,12 +874,12 @@ local text = yoke.text.case(text)
 
 Returns `text` (string): Text.
 
-### yoke.text.contains
+### text.contains
 
 **Contains.** Whether the text holds the search text, case ignored.
 
 ```lua
-local result = yoke.text.contains(text, search)
+local result = text.contains(text, search)
 ```
 
 | Argument | Type | Notes |
@@ -880,12 +889,12 @@ local result = yoke.text.contains(text, search)
 
 Returns `result` (boolean): Result.
 
-### yoke.text.join
+### text.join
 
 **Join text.** Puts up to four pieces of text together, with a separator between the ones that are set.
 
 ```lua
-local text = yoke.text.join(a, b, c, d)
+local result = text.join(a, b, c, d)
 ```
 
 | Argument | Type | Notes |
@@ -898,12 +907,12 @@ local text = yoke.text.join(a, b, c, d)
 
 Returns `text` (string): Text.
 
-### yoke.text.length
+### text.length
 
 **Length.** How many characters the text has.
 
 ```lua
-local length = yoke.text.length(text)
+local length = text.length(text)
 ```
 
 | Argument | Type | Notes |
@@ -912,12 +921,12 @@ local length = yoke.text.length(text)
 
 Returns `length` (number): Length.
 
-### yoke.text.lines
+### text.lines
 
 **Lines.** Cuts text into a list of lines, blank ones dropped.
 
 ```lua
-local result = yoke.text.lines(text)
+local result = text.lines(text)
 ```
 
 | Argument | Type | Notes |
@@ -929,12 +938,12 @@ Returns a table with:
 - `list` (list): Lines.
 - `count` (number): Count.
 
-### yoke.text.pad
+### text.pad
 
 **Pad.** Pads text to a width, on the left or the right.
 
 ```lua
-local text = yoke.text.pad(text, width)
+local result = text.pad(text, width)
 ```
 
 | Argument | Type | Notes |
@@ -946,12 +955,12 @@ local text = yoke.text.pad(text, width)
 
 Returns `text` (string): Text.
 
-### yoke.text.regex
+### text.regex
 
 **Regex match.** Finds the first match of a regular expression. Groups come out as a list, named groups as data.
 
 ```lua
-local result = yoke.text.regex(text, pattern)
+local result = text.regex(text, pattern)
 ```
 
 | Argument | Type | Notes |
@@ -966,12 +975,12 @@ Returns a table with:
 - `groups` (list): Groups.
 - `named` (table): Named groups.
 
-### yoke.text.replace
+### text.replace
 
 **Replace.** Replaces every occurrence of a search text, or of a regular expression when that is switched on.
 
 ```lua
-local result = yoke.text.replace(text, search, replace)
+local result = text.replace(text, search, replace)
 ```
 
 | Argument | Type | Notes |
@@ -986,12 +995,12 @@ Returns a table with:
 - `text` (string): Text.
 - `count` (number): Replacements.
 
-### yoke.text.split
+### text.split
 
 **Split.** Cuts text into a list at every separator. Use \n for a line break, \t for a tab.
 
 ```lua
-local result = yoke.text.split(text, separator)
+local result = text.split(text, separator)
 ```
 
 | Argument | Type | Notes |
@@ -1006,12 +1015,12 @@ Returns a table with:
 - `list` (list): List.
 - `count` (number): Count.
 
-### yoke.text.substring
+### text.substring
 
 **Substring.** A slice of the text. Start counts from 0; a negative start counts from the end; length 0 means to the end.
 
 ```lua
-local text = yoke.text.substring(text, start, length)
+local result = text.substring(text, start, length)
 ```
 
 | Argument | Type | Notes |
@@ -1022,12 +1031,12 @@ local text = yoke.text.substring(text, start, length)
 
 Returns `text` (string): Text.
 
-### yoke.text.trim
+### text.trim
 
 **Trim.** Removes spaces and line breaks from both ends.
 
 ```lua
-local text = yoke.text.trim(text)
+local result = text.trim(text)
 ```
 
 | Argument | Type | Notes |
@@ -1036,14 +1045,17 @@ local text = yoke.text.trim(text)
 
 Returns `text` (string): Text.
 
-## Math: yoke.math
+## Math: math
 
-### yoke.math.calc
+These join Lua's own `math` library (`math.floor`, `math.max` and the rest keep working). Lua already has a
+`math.random`, so the Random number node is `math.random_between`.
+
+### math.calc
 
 **Calculate.** A and B through one operation.
 
 ```lua
-local result = yoke.math.calc(a, b)
+local result = math.calc(a, b)
 ```
 
 | Argument | Type | Notes |
@@ -1054,12 +1066,12 @@ local result = yoke.math.calc(a, b)
 
 Returns `result` (number): Result.
 
-### yoke.math.clamp
+### math.clamp
 
 **Clamp.** Keeps a number between two bounds.
 
 ```lua
-local result = yoke.math.clamp(value, min, max)
+local result = math.clamp(value, min, max)
 ```
 
 | Argument | Type | Notes |
@@ -1070,12 +1082,12 @@ local result = yoke.math.clamp(value, min, max)
 
 Returns `result` (number): Result.
 
-### yoke.math.percent
+### math.percent
 
 **Percentage.** Part of whole as a percentage, rounded to the decimals given.
 
 ```lua
-local result = yoke.math.percent(part, whole, decimals)
+local result = math.percent(part, whole, decimals)
 ```
 
 | Argument | Type | Notes |
@@ -1086,12 +1098,12 @@ local result = yoke.math.percent(part, whole, decimals)
 
 Returns `result` (number): Percent.
 
-### yoke.math.random
+### math.random_between
 
 **Random number.** A random number between the bounds, both included.
 
 ```lua
-local result = yoke.math.random(min, max)
+local result = math.random_between(min, max)
 ```
 
 | Argument | Type | Notes |
@@ -1102,12 +1114,12 @@ local result = yoke.math.random(min, max)
 
 Returns `result` (number): Result.
 
-### yoke.math.round
+### math.round
 
 **Round.** Rounds to a number of decimals, or always down or up.
 
 ```lua
-local result = yoke.math.round(value, decimals)
+local result = math.round(value, decimals)
 ```
 
 | Argument | Type | Notes |
@@ -1118,14 +1130,14 @@ local result = yoke.math.round(value, decimals)
 
 Returns `result` (number): Result.
 
-## Lists: yoke.list
+## Lists: list
 
-### yoke.list.append
+### list.append
 
 **Append.** A copy of the list with the item added at the end.
 
 ```lua
-local list = yoke.list.append(list, item)
+local result = list.append(list, item)
 ```
 
 | Argument | Type | Notes |
@@ -1135,12 +1147,12 @@ local list = yoke.list.append(list, item)
 
 Returns `list` (list): List.
 
-### yoke.list.contains
+### list.contains
 
 **List contains.** Whether the list holds the item, compared as text with case ignored.
 
 ```lua
-local result = yoke.list.contains(list, item)
+local result = list.contains(list, item)
 ```
 
 | Argument | Type | Notes |
@@ -1153,12 +1165,12 @@ Returns a table with:
 - `result` (boolean): Result.
 - `index` (number): -1 when not found.
 
-### yoke.list.first
+### list.first
 
 **First item.**
 
 ```lua
-local item = yoke.list.first(list)
+local item = list.first(list)
 ```
 
 | Argument | Type | Notes |
@@ -1167,12 +1179,12 @@ local item = yoke.list.first(list)
 
 Returns `item` (any): Item.
 
-### yoke.list.get
+### list.get
 
 **Get item.** The item at an index. 0 is the first; -1 is the last.
 
 ```lua
-local result = yoke.list.get(list, index)
+local result = list.get(list, index)
 ```
 
 | Argument | Type | Notes |
@@ -1185,12 +1197,12 @@ Returns a table with:
 - `item` (any): Item.
 - `exists` (boolean): Exists.
 
-### yoke.list.join
+### list.join
 
 **Join list.** The items as one text with a separator between them. Use \n for a line break.
 
 ```lua
-local text = yoke.list.join(list, separator)
+local text = list.join(list, separator)
 ```
 
 | Argument | Type | Notes |
@@ -1200,12 +1212,12 @@ local text = yoke.list.join(list, separator)
 
 Returns `text` (string): Text.
 
-### yoke.list.last
+### list.last
 
 **Last item.**
 
 ```lua
-local item = yoke.list.last(list)
+local item = list.last(list)
 ```
 
 | Argument | Type | Notes |
@@ -1214,12 +1226,12 @@ local item = yoke.list.last(list)
 
 Returns `item` (any): Item.
 
-### yoke.list.length
+### list.length
 
 **List length.** How many items the list has.
 
 ```lua
-local length = yoke.list.length(list)
+local length = list.length(list)
 ```
 
 | Argument | Type | Notes |
@@ -1228,12 +1240,12 @@ local length = yoke.list.length(list)
 
 Returns `length` (number): Length.
 
-### yoke.list.make
+### list.make
 
 **Make list.** A list of up to four values, in order, the unset ones left out.
 
 ```lua
-local list = yoke.list.make(a, b, c, d)
+local result = list.make(a, b, c, d)
 ```
 
 | Argument | Type | Notes |
@@ -1245,12 +1257,12 @@ local list = yoke.list.make(a, b, c, d)
 
 Returns `list` (list): List.
 
-### yoke.list.pluck
+### list.pluck
 
 **Pluck.** From a list of objects, one field of each as a new list.
 
 ```lua
-local list = yoke.list.pluck(list, key)
+local result = list.pluck(list, key)
 ```
 
 | Argument | Type | Notes |
@@ -1260,12 +1272,12 @@ local list = yoke.list.pluck(list, key)
 
 Returns `list` (list): List.
 
-### yoke.list.remove
+### list.remove
 
 **Remove item.** A copy of the list without every item equal to the one given.
 
 ```lua
-local result = yoke.list.remove(list, item)
+local result = list.remove(list, item)
 ```
 
 | Argument | Type | Notes |
@@ -1278,12 +1290,12 @@ Returns a table with:
 - `list` (list): List.
 - `removed` (number): Removed.
 
-### yoke.list.reverse
+### list.reverse
 
 **Reverse.**
 
 ```lua
-local list = yoke.list.reverse(list)
+local result = list.reverse(list)
 ```
 
 | Argument | Type | Notes |
@@ -1292,12 +1304,12 @@ local list = yoke.list.reverse(list)
 
 Returns `list` (list): List.
 
-### yoke.list.slice
+### list.slice
 
 **Slice.** Part of the list. Start counts from 0; length 0 means to the end.
 
 ```lua
-local list = yoke.list.slice(list, start, length)
+local result = list.slice(list, start, length)
 ```
 
 | Argument | Type | Notes |
@@ -1308,12 +1320,12 @@ local list = yoke.list.slice(list, start, length)
 
 Returns `list` (list): List.
 
-### yoke.list.sort
+### list.sort
 
 **Sort.** The list in order. Numbers sort as numbers when every item is one.
 
 ```lua
-local list = yoke.list.sort(list)
+local result = list.sort(list)
 ```
 
 | Argument | Type | Notes |
@@ -1324,12 +1336,12 @@ local list = yoke.list.sort(list)
 
 Returns `list` (list): List.
 
-### yoke.list.sum
+### list.sum
 
 **Sum.** Adds up a list of numbers, or one field of a list of objects.
 
 ```lua
-local result = yoke.list.sum(list, key)
+local result = list.sum(list, key)
 ```
 
 | Argument | Type | Notes |
@@ -1342,12 +1354,12 @@ Returns a table with:
 - `sum` (number): Sum.
 - `average` (number): Average.
 
-### yoke.list.unique
+### list.unique
 
 **Unique.** The list with repeats dropped, first occurrence kept.
 
 ```lua
-local list = yoke.list.unique(list)
+local result = list.unique(list)
 ```
 
 | Argument | Type | Notes |
@@ -1356,12 +1368,12 @@ local list = yoke.list.unique(list)
 
 Returns `list` (list): List.
 
-### yoke.list.where
+### list.where
 
 **Where.** Keeps the objects whose field compares true against a value, using the Compare operations.
 
 ```lua
-local result = yoke.list.where(list, key, value)
+local result = list.where(list, key, value)
 ```
 
 | Argument | Type | Notes |
@@ -1376,14 +1388,14 @@ Returns a table with:
 - `list` (list): List.
 - `count` (number): Count.
 
-## JSON: yoke.json
+## JSON: json
 
-### yoke.json.get
+### json.get
 
 **Get from JSON.** The value at a path like players.0.name or settings.max.
 
 ```lua
-local result = yoke.json.get(data, path, default)
+local result = json.get(data, path, default)
 ```
 
 | Argument | Type | Notes |
@@ -1397,12 +1409,12 @@ Returns a table with:
 - `value` (any): Value.
 - `exists` (boolean): Exists.
 
-### yoke.json.has
+### json.has
 
 **Has field.** Whether there is something at the path.
 
 ```lua
-local result = yoke.json.has(data, path)
+local result = json.has(data, path)
 ```
 
 | Argument | Type | Notes |
@@ -1412,12 +1424,12 @@ local result = yoke.json.has(data, path)
 
 Returns `result` (boolean): Result.
 
-### yoke.json.keys
+### json.keys
 
 **Keys.** The field names of an object as a list.
 
 ```lua
-local result = yoke.json.keys(data)
+local result = json.keys(data)
 ```
 
 | Argument | Type | Notes |
@@ -1429,12 +1441,12 @@ Returns a table with:
 - `keys` (list): Keys.
 - `values` (list): Values.
 
-### yoke.json.merge
+### json.merge
 
 **Merge.** B laid over A: fields in both take B's value.
 
 ```lua
-local data = yoke.json.merge(a, b)
+local data = json.merge(a, b)
 ```
 
 | Argument | Type | Notes |
@@ -1445,12 +1457,12 @@ local data = yoke.json.merge(a, b)
 
 Returns `data` (table): Data.
 
-### yoke.json.parse
+### json.parse
 
 **Parse JSON.** Reads JSON text into data. Fails when the text is not JSON.
 
 ```lua
-local data = yoke.json.parse(text)
+local data = json.parse(text)
 ```
 
 | Argument | Type | Notes |
@@ -1459,12 +1471,12 @@ local data = yoke.json.parse(text)
 
 Returns `data` (table): Data.
 
-### yoke.json.remove
+### json.remove
 
 **Remove from JSON.** A copy of the data without the field at the path.
 
 ```lua
-local data = yoke.json.remove(data, path)
+local data = json.remove(data, path)
 ```
 
 | Argument | Type | Notes |
@@ -1474,12 +1486,12 @@ local data = yoke.json.remove(data, path)
 
 Returns `data` (table): Data.
 
-### yoke.json.set
+### json.set
 
 **Set in JSON.** A copy of the data with the value put at the path, making the objects on the way.
 
 ```lua
-local data = yoke.json.set(data, path, value)
+local data = json.set(data, path, value)
 ```
 
 | Argument | Type | Notes |
@@ -1490,12 +1502,12 @@ local data = yoke.json.set(data, path, value)
 
 Returns `data` (table): Data.
 
-### yoke.json.stringify
+### json.stringify
 
 **To JSON text.** Writes data out as JSON text.
 
 ```lua
-local text = yoke.json.stringify(data)
+local text = json.stringify(data)
 ```
 
 | Argument | Type | Notes |
@@ -1505,14 +1517,14 @@ local text = yoke.json.stringify(data)
 
 Returns `text` (string): Text.
 
-## Time: yoke.time
+## Time: time
 
-### yoke.time.add
+### time.add
 
 **Add time.** A time moved by an amount. Negative amounts go back.
 
 ```lua
-local result = yoke.time.add(value, amount)
+local result = time.add(value, amount)
 ```
 
 | Argument | Type | Notes |
@@ -1526,12 +1538,12 @@ Returns a table with:
 - `unix` (number): Unix.
 - `iso` (string): ISO 8601.
 
-### yoke.time.difference
+### time.difference
 
 **Time between.** How far B is after A, in the unit chosen. Negative when B is earlier.
 
 ```lua
-local result = yoke.time.difference(a, b)
+local result = time.difference(a, b)
 ```
 
 | Argument | Type | Notes |
@@ -1545,12 +1557,12 @@ Returns a table with:
 - `amount` (number): Amount.
 - `human` (string): In words.
 
-### yoke.time.format
+### time.format
 
 **Format time.** A unix timestamp or any date text, written in a format.
 
 ```lua
-local result = yoke.time.format(value)
+local result = time.format(value)
 ```
 
 | Argument | Type | Notes |
@@ -1564,12 +1576,12 @@ Returns a table with:
 - `text` (string): Text.
 - `unix` (number): Unix.
 
-### yoke.time.now
+### time.now
 
 **Now.** The current time, formatted, plus the unix timestamp and the ISO form.
 
 ```lua
-local result = yoke.time.now()
+local result = time.now()
 ```
 
 | Argument | Type | Notes |
@@ -1585,12 +1597,12 @@ Returns a table with:
 - `hour` (number): Hour.
 - `weekday` (string): Weekday.
 
-### yoke.time.parse
+### time.parse
 
 **Parse time.** Reads date text ("2026-03-01 18:00", "next friday", "+2 hours") into a timestamp.
 
 ```lua
-local result = yoke.time.parse(text)
+local result = time.parse(text)
 ```
 
 | Argument | Type | Notes |
@@ -1603,16 +1615,16 @@ Returns a table with:
 - `unix` (number): Unix.
 - `iso` (string): ISO 8601.
 
-## Logic: yoke.logic
+## Logic: logic
 
-### yoke.logic.and
+### logic.and
 
 **And.** True when both are true.
 
 `and` is a Lua keyword, so this one is written with brackets. In Lua you would usually just use the `and` operator.
 
 ```lua
-local result = yoke.logic["and"](a, b)
+local result = logic["and"](a, b)
 ```
 
 | Argument | Type | Notes |
@@ -1622,12 +1634,12 @@ local result = yoke.logic["and"](a, b)
 
 Returns `result` (boolean): Result.
 
-### yoke.logic.choose
+### logic.choose
 
 **Choose.** Gives one value when the condition is true and the other when it is not.
 
 ```lua
-local value = yoke.logic.choose(condition, if_true, if_false)
+local value = logic.choose(condition, if_true, if_false)
 ```
 
 | Argument | Type | Notes |
@@ -1638,12 +1650,12 @@ local value = yoke.logic.choose(condition, if_true, if_false)
 
 Returns `value` (any): Value.
 
-### yoke.logic.compare
+### logic.compare
 
 **Compare.** Compares two values. Numbers compare as numbers, everything else as text. "Matches" takes a regular expression.
 
 ```lua
-local result = yoke.logic.compare(a, b)
+local result = logic.compare(a, b)
 ```
 
 | Argument | Type | Notes |
@@ -1654,12 +1666,12 @@ local result = yoke.logic.compare(a, b)
 
 Returns `result` (boolean): Result.
 
-### yoke.logic.is_empty
+### logic.is_empty
 
 **Is empty.** True for nothing, blank text, zero, an empty list or an empty object.
 
 ```lua
-local result = yoke.logic.is_empty(value)
+local result = logic.is_empty(value)
 ```
 
 | Argument | Type | Notes |
@@ -1668,14 +1680,14 @@ local result = yoke.logic.is_empty(value)
 
 Returns `result` (boolean): Result.
 
-### yoke.logic.not
+### logic.not
 
 **Not.** Flips a true to false and back.
 
 `not` is a Lua keyword, so this one is written with brackets. In Lua you would usually just use the `not` operator.
 
 ```lua
-local result = yoke.logic["not"](value)
+local result = logic["not"](value)
 ```
 
 | Argument | Type | Notes |
@@ -1684,14 +1696,14 @@ local result = yoke.logic["not"](value)
 
 Returns `result` (boolean): Result.
 
-### yoke.logic.or
+### logic.or
 
 **Or.** True when either is true.
 
 `or` is a Lua keyword, so this one is written with brackets. In Lua you would usually just use the `or` operator.
 
 ```lua
-local result = yoke.logic["or"](a, b)
+local result = logic["or"](a, b)
 ```
 
 | Argument | Type | Notes |
@@ -1701,14 +1713,14 @@ local result = yoke.logic["or"](a, b)
 
 Returns `result` (boolean): Result.
 
-## Web: yoke.web
+## Web: web
 
-### yoke.web.discord
+### web.discord
 
 **Discord message.** Posts a message to a Discord channel through a webhook URL.
 
 ```lua
-local ok = yoke.web.discord(webhook, message, title, username)
+local ok = web.discord(webhook, message, title, username)
 ```
 
 | Argument | Type | Notes |
@@ -1722,12 +1734,12 @@ Returns `ok` (boolean): OK.
 
 Needs the `nodes.notify` permission.
 
-### yoke.web.request
+### web.request
 
 **Web request.** Calls an https URL and gives back the status and body. With the JSON parser the body comes out as data too.
 
 ```lua
-local result = yoke.web.request(url, body, headers)
+local result = web.request(url, body, headers)
 ```
 
 | Argument | Type | Notes |
@@ -1747,16 +1759,16 @@ Returns a table with:
 
 Needs the `nodes.http` permission.
 
-## Discord: yoke.discord
+## Discord: discord
 
 > Needs a Discord bot on the server. See [Discord bots](../05-discord-bots.md).
 
-### yoke.discord.add_role
+### discord.add_role
 
 **Give role.** Gives a member a role. The bot's own role must sit above it.
 
 ```lua
-local roles = yoke.discord.add_role(guild, user_id, role)
+local roles = discord.add_role(guild, user_id, role)
 ```
 
 | Argument | Type | Notes |
@@ -1769,12 +1781,12 @@ Returns `roles` (list): Roles now.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.ban
+### discord.ban
 
 **Ban member.** Bans a user from a server, deleting their recent messages if asked.
 
 ```lua
-yoke.discord.ban(guild, user_id, reason, delete_days)
+discord.ban(guild, user_id, reason, delete_days)
 ```
 
 | Argument | Type | Notes |
@@ -1788,12 +1800,12 @@ Returns nothing.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.bot
+### discord.bot
 
 **Bot info.** The bot on this server as the panel knows it: name, id, which Discord servers it is in.
 
 ```lua
-local result = yoke.discord.bot()
+local result = discord.bot()
 ```
 
 Returns a table with:
@@ -1806,12 +1818,12 @@ Returns a table with:
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.button
+### discord.button
 
 **Build button.** A button for a message. When pressed, the "Button pressed" event fires with its id. A link button opens a URL instead and fires nothing.
 
 ```lua
-local button = yoke.discord.button(custom_id, label, emoji, url, disabled)
+local button = discord.button(custom_id, label, emoji, url, disabled)
 ```
 
 | Argument | Type | Notes |
@@ -1827,12 +1839,12 @@ Returns `button` (table): Feed into Build row, or straight into a Send node for 
 
 Needs a Discord bot on the server.
 
-### yoke.discord.create_channel
+### discord.create_channel
 
 **Create channel.** Makes a text, voice or announcement channel, or a category.
 
 ```lua
-local result = yoke.discord.create_channel(guild, name, parent, topic)
+local result = discord.create_channel(guild, name, parent, topic)
 ```
 
 | Argument | Type | Notes |
@@ -1850,12 +1862,12 @@ Returns a table with:
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.delete_channel
+### discord.delete_channel
 
 **Delete channel.** Deletes a channel and everything in it.
 
 ```lua
-yoke.discord.delete_channel(channel)
+discord.delete_channel(channel)
 ```
 
 | Argument | Type | Notes |
@@ -1866,12 +1878,12 @@ Returns nothing.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.delete_message
+### discord.delete_message
 
 **Delete message.** Deletes a message.
 
 ```lua
-yoke.discord.delete_message(channel, message_id)
+discord.delete_message(channel, message_id)
 ```
 
 | Argument | Type | Notes |
@@ -1883,12 +1895,12 @@ Returns nothing.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.dm
+### discord.dm
 
 **Send direct message.** Sends a user a direct message. They must share a server with the bot and allow DMs.
 
 ```lua
-local message_id = yoke.discord.dm(user_id, content, embed, components)
+local message_id = discord.dm(user_id, content, embed, components)
 ```
 
 | Argument | Type | Notes |
@@ -1902,12 +1914,12 @@ Returns `message_id` (string): Message id.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.edit
+### discord.edit
 
 **Edit message.** Changes a message the bot sent.
 
 ```lua
-local message_id = yoke.discord.edit(channel, message_id, content, embed, components)
+local message_id = discord.edit(channel, message_id, content, embed, components)
 ```
 
 | Argument | Type | Notes |
@@ -1922,12 +1934,12 @@ Returns `message_id` (string): Message id.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.edit_channel
+### discord.edit_channel
 
 **Edit channel.** Renames a channel, sets its topic or slow mode.
 
 ```lua
-yoke.discord.edit_channel(channel, name, topic, slowmode)
+discord.edit_channel(channel, name, topic, slowmode)
 ```
 
 | Argument | Type | Notes |
@@ -1941,12 +1953,12 @@ Returns nothing.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.embed
+### discord.embed
 
 **Build embed.** A rich embed: title, text, colour, image, fields. Feed it into a Send, Reply or DM node.
 
 ```lua
-local embed = yoke.discord.embed(title, description, colour, url, image, thumbnail, footer, author, fields, timestamp)
+local embed = discord.embed(title, description, colour, url, image, thumbnail, footer, author, fields, timestamp)
 ```
 
 | Argument | Type | Notes |
@@ -1966,12 +1978,12 @@ Returns `embed` (table): Embed.
 
 Needs a Discord bot on the server.
 
-### yoke.discord.guild
+### discord.guild
 
 **Get server.** A Discord server the bot is in: its channels, roles and size.
 
 ```lua
-local result = yoke.discord.guild(guild)
+local result = discord.guild(guild)
 ```
 
 | Argument | Type | Notes |
@@ -1991,12 +2003,12 @@ Returns a table with:
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.invite
+### discord.invite
 
 **Make invite link.** Makes an invite link to a channel.
 
 ```lua
-local result = yoke.discord.invite(channel, max_age, max_uses)
+local result = discord.invite(channel, max_age, max_uses)
 ```
 
 | Argument | Type | Notes |
@@ -2012,12 +2024,12 @@ Returns a table with:
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.kick
+### discord.kick
 
 **Kick member.** Removes a member from a server. They can come back with an invite.
 
 ```lua
-yoke.discord.kick(guild, user_id, reason)
+discord.kick(guild, user_id, reason)
 ```
 
 | Argument | Type | Notes |
@@ -2030,12 +2042,12 @@ Returns nothing.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.member
+### discord.member
 
 **Get member.** What the bot knows about a member of a server: names, roles, when they joined, whether they are in voice.
 
 ```lua
-local result = yoke.discord.member(guild, user_id)
+local result = discord.member(guild, user_id)
 ```
 
 | Argument | Type | Notes |
@@ -2060,12 +2072,12 @@ Returns a table with:
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.mention
+### discord.mention
 
 **Mention.** The text that pings a user, a channel or a role: <@id>, <#id>, <@&id>.
 
 ```lua
-local text = yoke.discord.mention(id)
+local text = discord.mention(id)
 ```
 
 | Argument | Type | Notes |
@@ -2077,12 +2089,12 @@ Returns `text` (string): Text.
 
 Needs a Discord bot on the server.
 
-### yoke.discord.messages
+### discord.messages
 
 **Fetch messages.** Reads the last messages in a channel.
 
 ```lua
-local result = yoke.discord.messages(channel, limit, before)
+local result = discord.messages(channel, limit, before)
 ```
 
 | Argument | Type | Notes |
@@ -2098,12 +2110,12 @@ Returns a table with:
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.nickname
+### discord.nickname
 
 **Set nickname.** Changes a member's nickname; blank clears it.
 
 ```lua
-yoke.discord.nickname(guild, user_id, nickname)
+discord.nickname(guild, user_id, nickname)
 ```
 
 | Argument | Type | Notes |
@@ -2116,12 +2128,12 @@ Returns nothing.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.pin
+### discord.pin
 
 **Pin message.** Pins a message in its channel.
 
 ```lua
-yoke.discord.pin(channel, message_id)
+discord.pin(channel, message_id)
 ```
 
 | Argument | Type | Notes |
@@ -2134,12 +2146,12 @@ Returns nothing.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.presence
+### discord.presence
 
 **Set bot status.** What the bot shows as doing, and whether it looks online, idle or busy.
 
 ```lua
-yoke.discord.presence(text)
+discord.presence(text)
 ```
 
 | Argument | Type | Notes |
@@ -2152,12 +2164,12 @@ Returns nothing.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.purge
+### discord.purge
 
 **Delete recent messages.** Deletes the last N messages in a channel (up to 100, none older than two weeks; Discord's rule).
 
 ```lua
-local deleted = yoke.discord.purge(channel, count)
+local deleted = discord.purge(channel, count)
 ```
 
 | Argument | Type | Notes |
@@ -2169,12 +2181,12 @@ Returns `deleted` (number): Deleted.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.react
+### discord.react
 
 **Add reaction.** Reacts to a message with an emoji.
 
 ```lua
-yoke.discord.react(channel, message_id, emoji)
+discord.react(channel, message_id, emoji)
 ```
 
 | Argument | Type | Notes |
@@ -2187,12 +2199,12 @@ Returns nothing.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.remove_role
+### discord.remove_role
 
 **Take role.** Takes a role off a member.
 
 ```lua
-local roles = yoke.discord.remove_role(guild, user_id, role)
+local roles = discord.remove_role(guild, user_id, role)
 ```
 
 | Argument | Type | Notes |
@@ -2205,12 +2217,12 @@ Returns `roles` (list): Roles now.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.reply
+### discord.reply
 
 **Reply to command.** Answers a slash command, button or menu choice. The interaction comes from the event that started the graph and stays valid for 15 minutes; the first reply edits the "thinking" placeholder, later ones follow up.
 
 ```lua
-local message_id = yoke.discord.reply(interaction_id, content, embed, components)
+local message_id = discord.reply(interaction_id, content, embed, components)
 ```
 
 | Argument | Type | Notes |
@@ -2225,12 +2237,12 @@ Returns `message_id` (string): Message id.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.row
+### discord.row
 
 **Build row.** Up to five buttons side by side. A message takes up to five rows.
 
 ```lua
-local row = yoke.discord.row(a, b, c, d, e)
+local row = discord.row(a, b, c, d, e)
 ```
 
 | Argument | Type | Notes |
@@ -2245,12 +2257,12 @@ Returns `row` (table): Row.
 
 Needs a Discord bot on the server.
 
-### yoke.discord.rows
+### discord.rows
 
 **Combine rows.** Puts rows and menus together for one message, up to five.
 
 ```lua
-local components = yoke.discord.rows(a, b, c, d, e)
+local components = discord.rows(a, b, c, d, e)
 ```
 
 | Argument | Type | Notes |
@@ -2265,12 +2277,12 @@ Returns `components` (table): Components.
 
 Needs a Discord bot on the server.
 
-### yoke.discord.select
+### discord.select
 
 **Build select menu.** A dropdown for a message. When somebody chooses, the "Menu choice made" event fires with the values.
 
 ```lua
-local menu = yoke.discord.select(custom_id, placeholder, options, min, max)
+local menu = discord.select(custom_id, placeholder, options, min, max)
 ```
 
 | Argument | Type | Notes |
@@ -2285,12 +2297,12 @@ Returns `menu` (table): A row of its own; feed into a Send node.
 
 Needs a Discord bot on the server.
 
-### yoke.discord.send
+### discord.send
 
 **Send message.** Posts a message in a channel: text, an embed, buttons or a menu.
 
 ```lua
-local result = yoke.discord.send(channel, content, embed, components, reply_to)
+local result = discord.send(channel, content, embed, components, reply_to)
 ```
 
 | Argument | Type | Notes |
@@ -2309,12 +2321,12 @@ Returns a table with:
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.thread
+### discord.thread
 
 **Create thread.** Starts a thread in a channel, on a message or on its own.
 
 ```lua
-local thread_id = yoke.discord.thread(channel, name, message_id)
+local thread_id = discord.thread(channel, name, message_id)
 ```
 
 | Argument | Type | Notes |
@@ -2328,12 +2340,12 @@ Returns `thread_id` (string): A thread is a channel: send to it with Send messag
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.timeout
+### discord.timeout
 
 **Time out member.** Puts a member in timeout for a while (they cannot talk or react), or ends one with 0.
 
 ```lua
-yoke.discord.timeout(guild, user_id, seconds, reason)
+discord.timeout(guild, user_id, seconds, reason)
 ```
 
 | Argument | Type | Notes |
@@ -2347,12 +2359,12 @@ Returns nothing.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.timestamp
+### discord.timestamp
 
 **Discord timestamp.** A time as Discord renders it in everyone's own zone: <t:unix:style>. Relative reads "in 5 minutes".
 
 ```lua
-local text = yoke.discord.timestamp(unix)
+local text = discord.timestamp(unix)
 ```
 
 | Argument | Type | Notes |
@@ -2364,12 +2376,12 @@ Returns `text` (string): Text.
 
 Needs a Discord bot on the server.
 
-### yoke.discord.unban
+### discord.unban
 
 **Unban user.** Lifts a ban.
 
 ```lua
-yoke.discord.unban(guild, user_id, reason)
+discord.unban(guild, user_id, reason)
 ```
 
 | Argument | Type | Notes |
@@ -2382,12 +2394,12 @@ Returns nothing.
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-### yoke.discord.user
+### discord.user
 
 **Get user.** A Discord user by id, wherever they are.
 
 ```lua
-local result = yoke.discord.user(user_id)
+local result = discord.user(user_id)
 ```
 
 | Argument | Type | Notes |
@@ -2404,18 +2416,18 @@ Returns a table with:
 
 Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 
-## Pavlov VR: yoke.pavlov
+## Pavlov VR: pavlov
 
 > Only on Pavlov VR servers, with the Server Manager switched on.
 
 ### Game and players
 
-#### yoke.pavlov.actions
+#### pavlov.actions
 
 **Recent admin actions.** What admins did lately, from the tab, in game through RCON Plus, or from graphs: kicks, bans, gags, items given and the rest.
 
 ```lua
-local result = yoke.pavlov.actions(player, limit)
+local result = pavlov.actions(player, limit)
 ```
 
 | Argument | Type | Notes |
@@ -2430,12 +2442,12 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.add_moderator
+#### pavlov.add_moderator
 
 **Make moderator.** Makes a player an in game moderator. The game only takes AddMod for somebody on the server; anyone else is written into mods.txt and made real when they next join.
 
 ```lua
-local result = yoke.pavlov.add_moderator(player)
+local result = pavlov.add_moderator(player)
 ```
 
 | Argument | Type | Notes |
@@ -2450,12 +2462,12 @@ Returns a table with:
 
 Needs the `pavlov.moderator` permission.
 
-#### yoke.pavlov.ban
+#### pavlov.ban
 
 **Ban player.** Bans a player, for a time or until lifted. The poller lifts a timed ban when it runs out. A player who is not on the server can be banned by id.
 
 ```lua
-local result = yoke.pavlov.ban(player, duration, reason)
+local result = pavlov.ban(player, duration, reason)
 ```
 
 | Argument | Type | Notes |
@@ -2472,12 +2484,12 @@ Returns a table with:
 
 Needs the `pavlov.ban` permission.
 
-#### yoke.pavlov.ban_list
+#### pavlov.ban_list
 
 **Ban list.** Who is banned, as the game lists them right now or as blacklist.txt reads.
 
 ```lua
-local result = yoke.pavlov.ban_list()
+local result = pavlov.ban_list()
 ```
 
 | Argument | Type | Notes |
@@ -2492,24 +2504,24 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.clear_vehicles
+#### pavlov.clear_vehicles
 
 **Clear empty vehicles.** Removes vehicles nobody is in.
 
 ```lua
-local message = yoke.pavlov.clear_vehicles()
+local message = pavlov.clear_vehicles()
 ```
 
 Returns `message` (string): Message.
 
 Needs the `pavlov.vehicles` permission.
 
-#### yoke.pavlov.command
+#### pavlov.command
 
 **RCON command.** Sends one line to the game's RCON as typed and gives back its reply. For whatever the other nodes do not cover. Needs a permission of its own, since it is not bound by the caps on the buttons.
 
 ```lua
-local result = yoke.pavlov.command(command)
+local result = pavlov.command(command)
 ```
 
 | Argument | Type | Notes |
@@ -2523,12 +2535,12 @@ Returns a table with:
 
 Needs the `pavlov.rcon` permission.
 
-#### yoke.pavlov.events
+#### pavlov.events
 
 **Recent game events.** What the game log reported lately: kills, bomb plants and defuses, team switches, round and map ends. Needs verbose logging on the server.
 
 ```lua
-local result = yoke.pavlov.events(player, limit)
+local result = pavlov.events(player, limit)
 ```
 
 | Argument | Type | Notes |
@@ -2544,12 +2556,12 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.gag
+#### pavlov.gag
 
 **Gag player.** Mutes a player in game, for a time or until lifted. The poller keeps a timed gag on them if they reconnect, and lifts it when it runs out.
 
 ```lua
-local result = yoke.pavlov.gag(player, duration, reason)
+local result = pavlov.gag(player, duration, reason)
 ```
 
 | Argument | Type | Notes |
@@ -2566,12 +2578,12 @@ Returns a table with:
 
 Needs the `pavlov.gag` permission.
 
-#### yoke.pavlov.give_cash
+#### pavlov.give_cash
 
 **Give cash.** Gives a player cash.
 
 ```lua
-local result = yoke.pavlov.give_cash(player, amount)
+local result = pavlov.give_cash(player, amount)
 ```
 
 | Argument | Type | Notes |
@@ -2587,12 +2599,12 @@ Returns a table with:
 
 Needs the `pavlov.give-cash` permission.
 
-#### yoke.pavlov.give_item
+#### pavlov.give_item
 
 **Give item.** Gives a player an item the current map offers ("Item list" says which). Limited by the item lists on the account the graph runs as.
 
 ```lua
-local result = yoke.pavlov.give_item(player, item)
+local result = pavlov.give_item(player, item)
 ```
 
 | Argument | Type | Notes |
@@ -2608,12 +2620,12 @@ Returns a table with:
 
 Needs the `pavlov.give-item` permission.
 
-#### yoke.pavlov.give_vehicle
+#### pavlov.give_vehicle
 
 **Give vehicle.** Spawns a vehicle for a player. Limited by the vehicle lists on the account the graph runs as.
 
 ```lua
-local result = yoke.pavlov.give_vehicle(player, vehicle)
+local result = pavlov.give_vehicle(player, vehicle)
 ```
 
 | Argument | Type | Notes |
@@ -2629,12 +2641,12 @@ Returns a table with:
 
 Needs the `pavlov.give-vehicle` permission.
 
-#### yoke.pavlov.item_list
+#### pavlov.item_list
 
 **Item list.** The items the current map offers, which is what "Give item" accepts.
 
 ```lua
-local result = yoke.pavlov.item_list()
+local result = pavlov.item_list()
 ```
 
 Returns a table with:
@@ -2645,12 +2657,12 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.item_name
+#### pavlov.item_name
 
 **Item name.** The name of an item from its id.
 
 ```lua
-local name = yoke.pavlov.item_name(item)
+local name = pavlov.item_name(item)
 ```
 
 | Argument | Type | Notes |
@@ -2659,12 +2671,12 @@ local name = yoke.pavlov.item_name(item)
 
 Returns `name` (string): Name.
 
-#### yoke.pavlov.kick
+#### pavlov.kick
 
 **Kick player.** Kicks a player off the server.
 
 ```lua
-local result = yoke.pavlov.kick(player, reason)
+local result = pavlov.kick(player, reason)
 ```
 
 | Argument | Type | Notes |
@@ -2680,12 +2692,12 @@ Returns a table with:
 
 Needs the `pavlov.kick` permission.
 
-#### yoke.pavlov.kill
+#### pavlov.kill
 
 **Kill player.** Kills a player where they stand.
 
 ```lua
-local result = yoke.pavlov.kill(player)
+local result = pavlov.kill(player)
 ```
 
 | Argument | Type | Notes |
@@ -2700,12 +2712,12 @@ Returns a table with:
 
 Needs the `pavlov.kill` permission.
 
-#### yoke.pavlov.map_list
+#### pavlov.map_list
 
 **Map rotation.** The maps in rotation, from the game (what it is running with) or from Game.ini (what it will run with after a restart).
 
 ```lua
-local result = yoke.pavlov.map_list()
+local result = pavlov.map_list()
 ```
 
 | Argument | Type | Notes |
@@ -2720,12 +2732,12 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.map_name
+#### pavlov.map_name
 
 **Map name.** The name of a map from its id: a stock map from the panel's list, a Workshop map from what the mod manager has already looked up.
 
 ```lua
-local name = yoke.pavlov.map_name(map)
+local name = pavlov.map_name(map)
 ```
 
 | Argument | Type | Notes |
@@ -2734,12 +2746,12 @@ local name = yoke.pavlov.map_name(map)
 
 Returns `name` (string): Name.
 
-#### yoke.pavlov.mod_add
+#### pavlov.mod_add
 
 **Add mod.** Adds a mod.io mod to AdditionalMods in Game.ini. The server downloads it when it next restarts.
 
 ```lua
-local result = yoke.pavlov.mod_add(mod)
+local result = pavlov.mod_add(mod)
 ```
 
 | Argument | Type | Notes |
@@ -2753,12 +2765,12 @@ Returns a table with:
 
 Needs the `file.update` permission.
 
-#### yoke.pavlov.mod_list
+#### pavlov.mod_list
 
 **Installed mods.** The mod.io mods in Game.ini, and the ones the server has actually downloaded.
 
 ```lua
-local result = yoke.pavlov.mod_list()
+local result = pavlov.mod_list()
 ```
 
 Returns a table with:
@@ -2770,12 +2782,12 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.mod_remove
+#### pavlov.mod_remove
 
 **Remove mod.** Takes a mod.io mod out of AdditionalMods in Game.ini. Its files stay on disk until the Mods tab deletes them.
 
 ```lua
-local result = yoke.pavlov.mod_remove(mod)
+local result = pavlov.mod_remove(mod)
 ```
 
 | Argument | Type | Notes |
@@ -2789,12 +2801,12 @@ Returns a table with:
 
 Needs the `file.update` permission.
 
-#### yoke.pavlov.mode_name
+#### pavlov.mode_name
 
 **Mode name.** The full name of a game mode code: SND is Search and destroy.
 
 ```lua
-local name = yoke.pavlov.mode_name(mode)
+local name = pavlov.mode_name(mode)
 ```
 
 | Argument | Type | Notes |
@@ -2803,12 +2815,12 @@ local name = yoke.pavlov.mode_name(mode)
 
 Returns `name` (string): Name.
 
-#### yoke.pavlov.moderator_list
+#### pavlov.moderator_list
 
 **Moderator list.** Who is a moderator, as the game lists them right now or as mods.txt reads.
 
 ```lua
-local result = yoke.pavlov.moderator_list()
+local result = pavlov.moderator_list()
 ```
 
 | Argument | Type | Notes |
@@ -2823,12 +2835,12 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.player
+#### pavlov.player
 
 **Find player.** One player by id or name, from everyone this server has ever seen. Not found is an output, not a failure, so a graph can branch on it.
 
 ```lua
-local result = yoke.pavlov.player(player)
+local result = pavlov.player(player)
 ```
 
 | Argument | Type | Notes |
@@ -2861,12 +2873,12 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.player_history
+#### pavlov.player_history
 
 **Player history.** When a player tends to be on and what they played: their recent sessions, the hours of the day they play, the maps and modes, and what admins did to them.
 
 ```lua
-local result = yoke.pavlov.player_history(player)
+local result = pavlov.player_history(player)
 ```
 
 | Argument | Type | Notes |
@@ -2887,12 +2899,12 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.players
+#### pavlov.players
 
 **Players online.** Everyone on the server right now, with their team, score and kills.
 
 ```lua
-local result = yoke.pavlov.players()
+local result = pavlov.players()
 ```
 
 | Argument | Type | Notes |
@@ -2909,12 +2921,12 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.punishments
+#### pavlov.punishments
 
 **Active punishments.** Timed bans and gags still running, with when each ends.
 
 ```lua
-local result = yoke.pavlov.punishments(player)
+local result = pavlov.punishments(player)
 ```
 
 | Argument | Type | Notes |
@@ -2930,12 +2942,12 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.remove_moderator
+#### pavlov.remove_moderator
 
 **Remove moderator.** Takes a player off the moderator list.
 
 ```lua
-local result = yoke.pavlov.remove_moderator(player)
+local result = pavlov.remove_moderator(player)
 ```
 
 | Argument | Type | Notes |
@@ -2950,48 +2962,48 @@ Returns a table with:
 
 Needs the `pavlov.moderator` permission.
 
-#### yoke.pavlov.remove_pin
+#### pavlov.remove_pin
 
 **Remove the pin.** Unlocks the server. Anyone can join.
 
 ```lua
-local message = yoke.pavlov.remove_pin()
+local message = pavlov.remove_pin()
 ```
 
 Returns `message` (string): Message.
 
 Needs the `pavlov.pin` permission.
 
-#### yoke.pavlov.reset_snd
+#### pavlov.reset_snd
 
 **Reset match.** Resets a Search and Destroy match: everyone back to starting cash with no score.
 
 ```lua
-local message = yoke.pavlov.reset_snd()
+local message = pavlov.reset_snd()
 ```
 
 Returns `message` (string): Message.
 
 Needs the `pavlov.reset-snd` permission.
 
-#### yoke.pavlov.rotate_map
+#### pavlov.rotate_map
 
 **Next map.** Moves the server on to the next map in its rotation.
 
 ```lua
-local message = yoke.pavlov.rotate_map()
+local message = pavlov.rotate_map()
 ```
 
 Returns `message` (string): Message.
 
 Needs the `pavlov.rotate-map` permission.
 
-#### yoke.pavlov.rotation_add
+#### pavlov.rotation_add
 
 **Add to rotation.** Adds a map and mode to MapRotation in Game.ini. The game reads the file when it restarts or rotates to it.
 
 ```lua
-local count = yoke.pavlov.rotation_add(map, mode)
+local count = pavlov.rotation_add(map, mode)
 ```
 
 | Argument | Type | Notes |
@@ -3004,12 +3016,12 @@ Returns `count` (number): Maps in rotation.
 
 Needs the `file.update` permission.
 
-#### yoke.pavlov.rotation_remove
+#### pavlov.rotation_remove
 
 **Remove from rotation.** Takes a map out of MapRotation in Game.ini: every entry for the map, or only one mode of it.
 
 ```lua
-local result = yoke.pavlov.rotation_remove(map, mode)
+local result = pavlov.rotation_remove(map, mode)
 ```
 
 | Argument | Type | Notes |
@@ -3024,12 +3036,12 @@ Returns a table with:
 
 Needs the `file.update` permission.
 
-#### yoke.pavlov.rotation_set
+#### pavlov.rotation_set
 
 **Set rotation.** Replaces MapRotation in Game.ini with a list. Each entry is "map mode" text, or an object with map and mode.
 
 ```lua
-local count = yoke.pavlov.rotation_set(maps)
+local count = pavlov.rotation_set(maps)
 ```
 
 | Argument | Type | Notes |
@@ -3040,12 +3052,12 @@ Returns `count` (number): Maps in rotation.
 
 Needs the `file.update` permission.
 
-#### yoke.pavlov.set_cash
+#### pavlov.set_cash
 
 **Set cash.** Sets a player's cash to an amount.
 
 ```lua
-local result = yoke.pavlov.set_cash(player, amount)
+local result = pavlov.set_cash(player, amount)
 ```
 
 | Argument | Type | Notes |
@@ -3061,12 +3073,12 @@ Returns a table with:
 
 Needs the `pavlov.set-cash` permission.
 
-#### yoke.pavlov.set_pin
+#### pavlov.set_pin
 
 **Lock with a pin.** Locks the server behind a pin, 1 to 9999. The pin is not written to any log.
 
 ```lua
-local message = yoke.pavlov.set_pin(pin)
+local message = pavlov.set_pin(pin)
 ```
 
 | Argument | Type | Notes |
@@ -3077,12 +3089,12 @@ Returns `message` (string): Message.
 
 Needs the `pavlov.pin` permission.
 
-#### yoke.pavlov.set_skin
+#### pavlov.set_skin
 
 **Set skin.** Changes a player's skin until they leave or the map changes. Limited by the skin lists on the account the graph runs as.
 
 ```lua
-local result = yoke.pavlov.set_skin(player, skin)
+local result = pavlov.set_skin(player, skin)
 ```
 
 | Argument | Type | Notes |
@@ -3098,12 +3110,12 @@ Returns a table with:
 
 Needs the `pavlov.set-skin` permission.
 
-#### yoke.pavlov.skin_name
+#### pavlov.skin_name
 
 **Skin name.** The name of a skin from its id.
 
 ```lua
-local name = yoke.pavlov.skin_name(skin)
+local name = pavlov.skin_name(skin)
 ```
 
 | Argument | Type | Notes |
@@ -3112,12 +3124,12 @@ local name = yoke.pavlov.skin_name(skin)
 
 Returns `name` (string): Name.
 
-#### yoke.pavlov.slap
+#### pavlov.slap
 
 **Slap player.** Slaps a player for damage.
 
 ```lua
-local result = yoke.pavlov.slap(player, damage)
+local result = pavlov.slap(player, damage)
 ```
 
 | Argument | Type | Notes |
@@ -3133,12 +3145,12 @@ Returns a table with:
 
 Needs the `pavlov.slap` permission.
 
-#### yoke.pavlov.status
+#### pavlov.status
 
 **Game status.** How the match stands: map, mode, round, scores, player count, and whether the game is answering. Never fails: an unreachable game reads as online false with the error.
 
 ```lua
-local result = yoke.pavlov.status()
+local result = pavlov.status()
 ```
 
 | Argument | Type | Notes |
@@ -3165,12 +3177,12 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
-#### yoke.pavlov.switch_map
+#### pavlov.switch_map
 
 **Switch map.** Switches the server to a map and mode now. A stock map by name (sand, datacenter), a Workshop map as UGC followed by its number.
 
 ```lua
-local message = yoke.pavlov.switch_map(map, mode)
+local message = pavlov.switch_map(map, mode)
 ```
 
 | Argument | Type | Notes |
@@ -3182,12 +3194,12 @@ Returns `message` (string): Message.
 
 Needs the `pavlov.switch-map` permission.
 
-#### yoke.pavlov.switch_team
+#### pavlov.switch_team
 
 **Switch team.** Moves a player to a team, or to the other one.
 
 ```lua
-local result = yoke.pavlov.switch_team(player)
+local result = pavlov.switch_team(player)
 ```
 
 | Argument | Type | Notes |
@@ -3203,12 +3215,12 @@ Returns a table with:
 
 Needs the `pavlov.switch-team` permission.
 
-#### yoke.pavlov.team_name
+#### pavlov.team_name
 
 **Team name.** Blue or Red from a team number.
 
 ```lua
-local name = yoke.pavlov.team_name(team)
+local name = pavlov.team_name(team)
 ```
 
 | Argument | Type | Notes |
@@ -3217,12 +3229,12 @@ local name = yoke.pavlov.team_name(team)
 
 Returns `name` (string): Name.
 
-#### yoke.pavlov.teleport
+#### pavlov.teleport
 
 **Teleport player.** Moves a player to where another player is.
 
 ```lua
-local result = yoke.pavlov.teleport(player, to)
+local result = pavlov.teleport(player, to)
 ```
 
 | Argument | Type | Notes |
@@ -3238,12 +3250,12 @@ Returns a table with:
 
 Needs the `pavlov.teleport` permission.
 
-#### yoke.pavlov.ttt_credits
+#### pavlov.ttt_credits
 
 **Give TTT credits.** Gives a player credits in Trouble in Terrorist Town.
 
 ```lua
-local result = yoke.pavlov.ttt_credits(player, amount)
+local result = pavlov.ttt_credits(player, amount)
 ```
 
 | Argument | Type | Notes |
@@ -3259,12 +3271,12 @@ Returns a table with:
 
 Needs the `pavlov.ttt-credits` permission.
 
-#### yoke.pavlov.ttt_end_round
+#### pavlov.ttt_end_round
 
 **End TTT round.** Ends the round in Trouble in Terrorist Town in favour of a team.
 
 ```lua
-local message = yoke.pavlov.ttt_end_round()
+local message = pavlov.ttt_end_round()
 ```
 
 | Argument | Type | Notes |
@@ -3275,12 +3287,12 @@ Returns `message` (string): Message.
 
 Needs the `pavlov.ttt-end-round` permission.
 
-#### yoke.pavlov.unban
+#### pavlov.unban
 
 **Unban player.** Lifts a ban, and ends any timed ban the panel was keeping.
 
 ```lua
-local result = yoke.pavlov.unban(player, reason)
+local result = pavlov.unban(player, reason)
 ```
 
 | Argument | Type | Notes |
@@ -3296,12 +3308,12 @@ Returns a table with:
 
 Needs the `pavlov.unban` permission.
 
-#### yoke.pavlov.ungag
+#### pavlov.ungag
 
 **Ungag player.** Lets a gagged player talk again.
 
 ```lua
-local result = yoke.pavlov.ungag(player)
+local result = pavlov.ungag(player)
 ```
 
 | Argument | Type | Notes |
@@ -3316,12 +3328,12 @@ Returns a table with:
 
 Needs the `pavlov.gag` permission.
 
-#### yoke.pavlov.vehicle_name
+#### pavlov.vehicle_name
 
 **Vehicle name.** The name of a vehicle from its id.
 
 ```lua
-local name = yoke.pavlov.vehicle_name(vehicle)
+local name = pavlov.vehicle_name(vehicle)
 ```
 
 | Argument | Type | Notes |
@@ -3330,16 +3342,16 @@ local name = yoke.pavlov.vehicle_name(vehicle)
 
 Returns `name` (string): Name.
 
-### RCON Plus: yoke.pavlov.plus
+### RCON Plus: pavlov.plus
 
 These need the Pavlov RCON Plus mod on the server, and fail without it.
 
-#### yoke.pavlov.plus.add_bots
+#### pavlov.plus.add_bots
 
 **Add bots.** Adds bots, to a team or to whichever needs them.
 
 ```lua
-local message = yoke.pavlov.plus.add_bots(amount)
+local message = pavlov.plus.add_bots(amount)
 ```
 
 | Argument | Type | Notes |
@@ -3351,12 +3363,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.add-bots` permission.
 
-#### yoke.pavlov.plus.attachment_mode
+#### pavlov.plus.attachment_mode
 
 **Attachment mode.** Turns attachment mode on or off.
 
 ```lua
-local message = yoke.pavlov.plus.attachment_mode(enabled)
+local message = pavlov.plus.attachment_mode(enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3367,12 +3379,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.attachment-mode` permission.
 
-#### yoke.pavlov.plus.cleanup
+#### pavlov.plus.cleanup
 
 **Clean up.** Removes idle bodies, items and vehicles from the map.
 
 ```lua
-local message = yoke.pavlov.plus.cleanup()
+local message = pavlov.plus.cleanup()
 ```
 
 | Argument | Type | Notes |
@@ -3383,12 +3395,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.cleanup` permission.
 
-#### yoke.pavlov.plus.detonate
+#### pavlov.plus.detonate
 
 **Detonate.** Blows a player up.
 
 ```lua
-local message = yoke.pavlov.plus.detonate(player)
+local message = pavlov.plus.detonate(player)
 ```
 
 | Argument | Type | Notes |
@@ -3400,12 +3412,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.detonate` permission.
 
-#### yoke.pavlov.plus.disable_items
+#### pavlov.plus.disable_items
 
 **Disable items.** Stops a player using items, or lets them again.
 
 ```lua
-local message = yoke.pavlov.plus.disable_items(player, enabled)
+local message = pavlov.plus.disable_items(player, enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3418,12 +3430,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.disable-items` permission.
 
-#### yoke.pavlov.plus.disable_pickup
+#### pavlov.plus.disable_pickup
 
 **Disable pickup.** Stops a player picking up items, or lets them again.
 
 ```lua
-local message = yoke.pavlov.plus.disable_pickup(player, enabled)
+local message = pavlov.plus.disable_pickup(player, enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3436,12 +3448,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.disable-pickup` permission.
 
-#### yoke.pavlov.plus.disable_voting
+#### pavlov.plus.disable_voting
 
 **Voting.** Turns the map vote off or back on. On means voting is disabled.
 
 ```lua
-local message = yoke.pavlov.plus.disable_voting(enabled)
+local message = pavlov.plus.disable_voting(enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3452,12 +3464,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.disable-voting` permission.
 
-#### yoke.pavlov.plus.drop_items
+#### pavlov.plus.drop_items
 
 **Drop items.** Makes a player drop everything they hold.
 
 ```lua
-local message = yoke.pavlov.plus.drop_items(player)
+local message = pavlov.plus.drop_items(player)
 ```
 
 | Argument | Type | Notes |
@@ -3469,12 +3481,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.drop-items` permission.
 
-#### yoke.pavlov.plus.enable_buy_menu
+#### pavlov.plus.enable_buy_menu
 
 **Buy menu.** Gives a player the buy menu, or takes it away.
 
 ```lua
-local message = yoke.pavlov.plus.enable_buy_menu(player, enabled)
+local message = pavlov.plus.enable_buy_menu(player, enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3487,12 +3499,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.enable-buy-menu` permission.
 
-#### yoke.pavlov.plus.enable_prone
+#### pavlov.plus.enable_prone
 
 **Prone.** Lets players go prone, or not.
 
 ```lua
-local message = yoke.pavlov.plus.enable_prone(enabled)
+local message = pavlov.plus.enable_prone(enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3503,12 +3515,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.enable-prone` permission.
 
-#### yoke.pavlov.plus.fall_damage
+#### pavlov.plus.fall_damage
 
 **Fall damage.** Turns fall damage on or off.
 
 ```lua
-local message = yoke.pavlov.plus.fall_damage(enabled)
+local message = pavlov.plus.fall_damage(enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3519,12 +3531,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.fall-damage` permission.
 
-#### yoke.pavlov.plus.game_speed
+#### pavlov.plus.game_speed
 
 **Game speed.** Speeds the whole game up or slows it down: 1 is normal.
 
 ```lua
-local message = yoke.pavlov.plus.game_speed(multiplier)
+local message = pavlov.plus.game_speed(multiplier)
 ```
 
 | Argument | Type | Notes |
@@ -3535,12 +3547,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.game-speed` permission.
 
-#### yoke.pavlov.plus.godmode
+#### pavlov.plus.godmode
 
 **Godmode.** Makes a player immune to all damage, or mortal again.
 
 ```lua
-local message = yoke.pavlov.plus.godmode(player, enabled)
+local message = pavlov.plus.godmode(player, enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3553,12 +3565,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.godmode` permission.
 
-#### yoke.pavlov.plus.gravity
+#### pavlov.plus.gravity
 
 **Gravity.** Sets gravity: 1 is normal, 0.2 is the moon.
 
 ```lua
-local message = yoke.pavlov.plus.gravity(multiplier)
+local message = pavlov.plus.gravity(multiplier)
 ```
 
 | Argument | Type | Notes |
@@ -3569,12 +3581,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.gravity` permission.
 
-#### yoke.pavlov.plus.ignite
+#### pavlov.plus.ignite
 
 **Ignite.** Sets a player on fire.
 
 ```lua
-local message = yoke.pavlov.plus.ignite(player)
+local message = pavlov.plus.ignite(player)
 ```
 
 | Argument | Type | Notes |
@@ -3586,12 +3598,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.ignite` permission.
 
-#### yoke.pavlov.plus.kill_feedback
+#### pavlov.plus.kill_feedback
 
 **Kill feedback.** Turns kill feedback on or off.
 
 ```lua
-local message = yoke.pavlov.plus.kill_feedback(enabled)
+local message = pavlov.plus.kill_feedback(enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3602,12 +3614,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.kill-feedback` permission.
 
-#### yoke.pavlov.plus.movement_speed
+#### pavlov.plus.movement_speed
 
 **Movement speed.** Sets how fast a player moves: 1 is normal, 2 twice as fast, 0.5 half.
 
 ```lua
-local message = yoke.pavlov.plus.movement_speed(player, multiplier)
+local message = pavlov.plus.movement_speed(player, multiplier)
 ```
 
 | Argument | Type | Notes |
@@ -3620,12 +3632,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.movement-speed` permission.
 
-#### yoke.pavlov.plus.noclip
+#### pavlov.plus.noclip
 
 **Noclip.** Lets a player fly through walls, or puts them back on the ground.
 
 ```lua
-local message = yoke.pavlov.plus.noclip(player, enabled)
+local message = pavlov.plus.noclip(player, enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3638,12 +3650,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.noclip` permission.
 
-#### yoke.pavlov.plus.notify
+#### pavlov.plus.notify
 
 **Show a message.** Shows a message on a player's screen, or everyone's. The only way to talk to players in Pavlov. Mind the mod's terms: be respectful, no soliciting.
 
 ```lua
-local message = yoke.pavlov.plus.notify(player, message)
+local message = pavlov.plus.notify(player, message)
 ```
 
 | Argument | Type | Notes |
@@ -3656,12 +3668,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.notify` permission.
 
-#### yoke.pavlov.plus.remove_bots
+#### pavlov.plus.remove_bots
 
 **Remove bots.** Removes bots: a number of them, or every one with 0.
 
 ```lua
-local message = yoke.pavlov.plus.remove_bots(amount)
+local message = pavlov.plus.remove_bots(amount)
 ```
 
 | Argument | Type | Notes |
@@ -3673,24 +3685,24 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.remove-bots` permission.
 
-#### yoke.pavlov.plus.remove_zombies
+#### pavlov.plus.remove_zombies
 
 **Remove zombies.** Removes every zombie from the map.
 
 ```lua
-local message = yoke.pavlov.plus.remove_zombies()
+local message = pavlov.plus.remove_zombies()
 ```
 
 Returns `message` (string): Message.
 
 Needs the `rconplus.remove-zombies` permission.
 
-#### yoke.pavlov.plus.revive
+#### pavlov.plus.revive
 
 **Revive.** Brings a dead player back.
 
 ```lua
-local message = yoke.pavlov.plus.revive(player)
+local message = pavlov.plus.revive(player)
 ```
 
 | Argument | Type | Notes |
@@ -3702,12 +3714,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.revive` permission.
 
-#### yoke.pavlov.plus.set_team_skin
+#### pavlov.plus.set_team_skin
 
 **Team skin.** Makes a team spawn with a skin, or back to its default with a blank skin. Limited by the skin lists on the account the graph runs as.
 
 ```lua
-local message = yoke.pavlov.plus.set_team_skin(skin)
+local message = pavlov.plus.set_team_skin(skin)
 ```
 
 | Argument | Type | Notes |
@@ -3719,12 +3731,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.set-team-skin` permission.
 
-#### yoke.pavlov.plus.set_vitality
+#### pavlov.plus.set_vitality
 
 **Set health.** Sets a player's health, armour and helmet. -1 leaves one as it is.
 
 ```lua
-local message = yoke.pavlov.plus.set_vitality(player, health, armor, helmet)
+local message = pavlov.plus.set_vitality(player, health, armor, helmet)
 ```
 
 | Argument | Type | Notes |
@@ -3739,12 +3751,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.set-vitality` permission.
 
-#### yoke.pavlov.plus.spawn_chickens
+#### pavlov.plus.spawn_chickens
 
 **Spawn chickens.** Spawns chickens at random spawn points.
 
 ```lua
-local message = yoke.pavlov.plus.spawn_chickens(amount)
+local message = pavlov.plus.spawn_chickens(amount)
 ```
 
 | Argument | Type | Notes |
@@ -3755,12 +3767,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.spawn-chickens` permission.
 
-#### yoke.pavlov.plus.spawn_loot_crate
+#### pavlov.plus.spawn_loot_crate
 
 **Drop a loot crate.** Drops a loot crate somewhere on the map.
 
 ```lua
-local message = yoke.pavlov.plus.spawn_loot_crate(crate)
+local message = pavlov.plus.spawn_loot_crate(crate)
 ```
 
 | Argument | Type | Notes |
@@ -3771,12 +3783,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.spawn-loot-crate` permission.
 
-#### yoke.pavlov.plus.spawn_zombies
+#### pavlov.plus.spawn_zombies
 
 **Spawn zombies.** Spawns zombies at random spawn points.
 
 ```lua
-local message = yoke.pavlov.plus.spawn_zombies(amount)
+local message = pavlov.plus.spawn_zombies(amount)
 ```
 
 | Argument | Type | Notes |
@@ -3787,12 +3799,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.spawn-zombies` permission.
 
-#### yoke.pavlov.plus.supply
+#### pavlov.plus.supply
 
 **Endless supply.** Gives a player an endless supply of an item, or clears every supply. Limited by the item lists on the account the graph runs as.
 
 ```lua
-local message = yoke.pavlov.plus.supply(player, item)
+local message = pavlov.plus.supply(player, item)
 ```
 
 | Argument | Type | Notes |
@@ -3805,12 +3817,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.supply` permission.
 
-#### yoke.pavlov.plus.team_switching
+#### pavlov.plus.team_switching
 
 **Team switching.** Lets players switch team themselves, or not.
 
 ```lua
-local message = yoke.pavlov.plus.team_switching(enabled)
+local message = pavlov.plus.team_switching(enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3821,12 +3833,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.team-switching` permission.
 
-#### yoke.pavlov.plus.utility_trails
+#### pavlov.plus.utility_trails
 
 **Utility trails.** Shows trails behind thrown utility, or hides them.
 
 ```lua
-local message = yoke.pavlov.plus.utility_trails(enabled)
+local message = pavlov.plus.utility_trails(enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3837,12 +3849,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.utility-trails` permission.
 
-#### yoke.pavlov.plus.visibility
+#### pavlov.plus.visibility
 
 **Visibility.** Makes a player visible to others, or invisible.
 
 ```lua
-local message = yoke.pavlov.plus.visibility(player, enabled)
+local message = pavlov.plus.visibility(player, enabled)
 ```
 
 | Argument | Type | Notes |
@@ -3855,12 +3867,12 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.visibility` permission.
 
-#### yoke.pavlov.plus.warp
+#### pavlov.plus.warp
 
 **Warp.** Warps a player, a team or everyone to where another player is.
 
 ```lua
-local message = yoke.pavlov.plus.warp(player, to)
+local message = pavlov.plus.warp(player, to)
 ```
 
 | Argument | Type | Notes |
@@ -3873,14 +3885,14 @@ Returns `message` (string): Message.
 
 Needs the `rconplus.warp` permission.
 
-### Security: yoke.pavlov.security
+### Security: pavlov.security
 
-#### yoke.pavlov.security.ban_address
+#### pavlov.security.ban_address
 
 **Ban address.** Bans an address, or a range written like 203.0.113.0/24, on this server. Anybody joining from it is kicked, or banned, as the Security tab is set.
 
 ```lua
-local result = yoke.pavlov.security.ban_address(address, duration, reason)
+local result = pavlov.security.ban_address(address, duration, reason)
 ```
 
 | Argument | Type | Notes |
@@ -3896,12 +3908,12 @@ Returns a table with:
 
 Needs the `pavlov-security.ip-ban` permission.
 
-#### yoke.pavlov.security.ban_player_address
+#### pavlov.security.ban_player_address
 
 **Ban player's address.** Bans the address a player last connected from, or the /24 range around it, without the graph ever seeing it. Only an address the panel is sure was theirs is used.
 
 ```lua
-local result = yoke.pavlov.security.ban_player_address(player, duration, reason)
+local result = pavlov.security.ban_player_address(player, duration, reason)
 ```
 
 | Argument | Type | Notes |
@@ -3919,12 +3931,12 @@ Returns a table with:
 
 Needs the `pavlov-security.ip-ban` permission.
 
-#### yoke.pavlov.security.exempt_player
+#### pavlov.security.exempt_player
 
 **Exempt player.** Puts a player on, or takes them off, the list the VPN, country and ban evasion checks leave alone. Bans still apply to them.
 
 ```lua
-local message = yoke.pavlov.security.exempt_player(player)
+local message = pavlov.security.exempt_player(player)
 ```
 
 | Argument | Type | Notes |
@@ -3936,12 +3948,12 @@ Returns `message` (string): Message.
 
 Needs the `pavlov-security.settings` permission.
 
-#### yoke.pavlov.security.global_ban
+#### pavlov.security.global_ban
 
 **Global ban.** Bans a player, an address or a range on every Pavlov server the graph's editor can place global bans on. A player is put into each server's own ban list; an address or range acts when somebody joins from it.
 
 ```lua
-local result = yoke.pavlov.security.global_ban(target, duration, reason)
+local result = pavlov.security.global_ban(target, duration, reason)
 ```
 
 | Argument | Type | Notes |
@@ -3959,12 +3971,12 @@ Returns a table with:
 
 Needs the `pavlov-security.global-ban` permission.
 
-#### yoke.pavlov.security.is_banned
+#### pavlov.security.is_banned
 
 **Is banned.** Whether a player or an address is banned on this server, and by what: the game's own ban, a global ban, or an address or range ban.
 
 ```lua
-local result = yoke.pavlov.security.is_banned(target)
+local result = pavlov.security.is_banned(target)
 ```
 
 | Argument | Type | Notes |
@@ -3980,12 +3992,12 @@ Returns a table with:
 
 Needs the `pavlov-security.read` permission.
 
-#### yoke.pavlov.security.lift_address_ban
+#### pavlov.security.lift_address_ban
 
 **Lift address ban.** Lifts this server's ban on an address or range, written as it was banned.
 
 ```lua
-local message, branch = yoke.pavlov.security.lift_address_ban(address)
+local message, branch = pavlov.security.lift_address_ban(address)
 ```
 
 | Argument | Type | Notes |
@@ -3998,12 +4010,12 @@ Also returns which way it went: `"then"` or `"none"`.
 
 Needs the `pavlov-security.ip-ban` permission.
 
-#### yoke.pavlov.security.lift_global_ban
+#### pavlov.security.lift_global_ban
 
 **Lift global ban.** Lifts one of the editor's own global bans everywhere it reached, found by its id or by what it banned.
 
 ```lua
-local message, branch = yoke.pavlov.security.lift_global_ban(target)
+local message, branch = pavlov.security.lift_global_ban(target)
 ```
 
 | Argument | Type | Notes |
@@ -4016,12 +4028,12 @@ Also returns which way it went: `"then"` or `"none"`.
 
 Needs the `pavlov-security.global-ban` permission.
 
-#### yoke.pavlov.security.lookup_address
+#### pavlov.security.lookup_address
 
 **Look up address.** What is known about an address: VPN, hosting company, country and network. Answers are cached for a day across the panel.
 
 ```lua
-local result = yoke.pavlov.security.lookup_address(address)
+local result = pavlov.security.lookup_address(address)
 ```
 
 | Argument | Type | Notes |
@@ -4040,12 +4052,12 @@ Returns a table with:
 
 Needs the `pavlov-security.ips` permission.
 
-#### yoke.pavlov.security.player_addresses
+#### pavlov.security.player_addresses
 
 **Player addresses.** The addresses a player has connected to this server from, newest first, with where each is and whether it is a VPN.
 
 ```lua
-local result = yoke.pavlov.security.player_addresses(player)
+local result = pavlov.security.player_addresses(player)
 ```
 
 | Argument | Type | Notes |
@@ -4062,12 +4074,12 @@ Returns a table with:
 
 Needs the `pavlov-security.ips` permission.
 
-#### yoke.pavlov.security.set_rules
+#### pavlov.security.set_rules
 
 **Set protection rules.** Changes the VPN and ban evasion rules, for example to tighten them for an event and loosen them after. Anything left on "Leave as it is" is not touched.
 
 ```lua
-local message = yoke.pavlov.security.set_rules()
+local message = pavlov.security.set_rules()
 ```
 
 | Argument | Type | Notes |
@@ -4080,12 +4092,12 @@ Returns `message` (string): Message.
 
 Needs the `pavlov-security.settings` permission.
 
-#### yoke.pavlov.security.shared_accounts
+#### pavlov.security.shared_accounts
 
 **Accounts sharing an address.** Other accounts seen on this server from any address the player used: likely alts, family or a shared connection. No addresses are given out.
 
 ```lua
-local result = yoke.pavlov.security.shared_accounts(player)
+local result = pavlov.security.shared_accounts(player)
 ```
 
 | Argument | Type | Notes |
@@ -4100,3 +4112,421 @@ Returns a table with:
 - `count` (number): Count.
 
 Needs the `pavlov-security.read` permission.
+
+### YokeLink
+
+> Only on servers with YokeLink: the Pavlov mod that answers the panel, for server owners in the YokeLink beta. Each question goes to the mod over RCON and waits up to 5 seconds for its answer.
+
+Most scripts use the friendlier [YokeLink helpers](#yokelink-helpers-getplayerlist-player-rcon) built on these. These used to be `pavlov.yokelink.*`; that still works but is deprecated. The link's own status is `pavlov.link_status`, because `pavlov.status` is the game's.
+
+#### pavlov.link_status
+
+**YokeLink status.** Whether the mod has shaken hands with the panel and is still sending: when it last did each, its version and its boot id. Never fails and sends nothing to the game.
+
+```lua
+local result = pavlov.link_status()
+```
+
+Returns a table with:
+
+- `linked` (boolean): The mod has shaken hands at least once.
+- `responding` (boolean): It sent something in the last 90 seconds.
+- `seconds_since` (number): Since its last handshake or report; -1 if never.
+- `mod_version` (string): Mod version.
+- `handshakes` (number): Handshakes.
+- `last_handshake` (string): Last handshake.
+- `last_report` (string): Last report.
+- `boot` (string): Changes each time the mod loads.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.ping
+
+**Ping YokeLink.** Asks the mod for the player list and times the answer: the full round trip, RCON out and the report back. Never fails: no answer reads as ok false with the reason.
+
+```lua
+local result = pavlov.ping(timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns a table with:
+
+- `ok` (boolean): Answered.
+- `ms` (number): Round trip (ms).
+- `error` (string): Why it did not answer, else blank.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.reports
+
+**YokeLink reports.** The last reports the mod sent, newest first, each with its id, type, data and time. For seeing what it sends; reports are kept for 7 days.
+
+```lua
+local reports = pavlov.reports{ type = "player.position", limit = 10 }
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `type` | string | Only this report type, for example player.position. Blank for all. |
+| `limit` | number | Up to 50. Default: 10. |
+
+Returns `reports` (list): Reports.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_list
+
+**Player list.** The ids of the players on the server, as the mod knows them. Asks the mod over RCON (getPlayerList) and waits for its answer.
+
+```lua
+local players = pavlov.player_list(timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns `players` (list): Player list.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_position
+
+**Player position.** Where a player is: {x, y, z} in game units. Asks the mod over RCON (getPlayerPosition) and waits for its answer.
+
+```lua
+local position = pavlov.player_position(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns `position` (table): Player position.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_team
+
+**Player team.** A player's team id. Asks the mod over RCON (getPlayerTeam) and waits for its answer.
+
+```lua
+local team = pavlov.player_team(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns `team` (number): Player team.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_health
+
+**Player health.** A player's health. Asks the mod over RCON (getPlayerHealth) and waits for its answer.
+
+```lua
+local health = pavlov.player_health(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns `health` (number): Player health.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_items
+
+**Player items.** What a player carries, slot by slot. Asks the mod over RCON (getPlayerItems) and waits for its answer.
+
+```lua
+local result = pavlov.player_items(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns a table with:
+
+- `items` (list): In hands. [dominant hand, other hand], "None" for an empty hand. Only filled by older versions of the mod.
+- `inventory` (list): The items in their inventory slots, empty ones left out: for example Knife, ak12, Grenade.
+- `slots` (list): Every inventory slot in order: each `{slot, item, attachments}`, item "None" when empty.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_hands
+
+**Player hands position.** Where a player's hands are: {dominant, nonDominant}, each {local, world} as {x, y, z}. Asks the mod over RCON (getPlayerHandsPosition) and waits for its answer.
+
+```lua
+local hands = pavlov.player_hands(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns `hands` (table): Player hands position.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_info
+
+**Player info.** Who a player is: their username, Steam id and uid. Asks the mod over RCON (getPlayerInfo) and waits for its answer.
+
+```lua
+local result = pavlov.player_info(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns a table with:
+
+- `username` (string): Username.
+- `steam_id` (string): Steam id. As the mod sends it.
+- `uid` (number): The game's own number for the player.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_body
+
+**Player body.** How a player's body is: where the head and body face, how fast they move, crouching, prone. Asks the mod over RCON (getPlayerBodyInfo) and waits for its answer.
+
+```lua
+local result = pavlov.player_body(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns a table with:
+
+- `head_rotation` (table): {x, y, z} in degrees; z is the heading.
+- `body_rotation` (table): {x, y, z} in degrees; z is the heading.
+- `velocity` (number): How fast they move, in game units a second; 0 standing still.
+- `crouching` (boolean): Crouching.
+- `prone` (boolean): Prone.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_armour
+
+**Player armour.** A player's armour and whether they have a helmet. Asks the mod over RCON (getPlayerArmourData) and waits for its answer.
+
+```lua
+local result = pavlov.player_armour(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns a table with:
+
+- `armour` (number): How much armour they have left, 0 to 100.
+- `helmet` (boolean): Whether they wear a helmet.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_pawn
+
+**Player state.** Whether a player is alive, spectating, moving or in a vehicle, and which seat. Asks the mod over RCON (getPlayerPawnData) and waits for its answer.
+
+```lua
+local result = pavlov.player_pawn(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns a table with:
+
+- `alive` (boolean): Alive.
+- `spectating` (boolean): Spectating.
+- `moving` (boolean): Moving.
+- `in_vehicle` (boolean): In a vehicle.
+- `seat` (number): Their seat in the vehicle; 0 when not in one.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.request
+
+**YokeLink request.** Sends any command the mod has over RCON and waits for the report that answers it. For commands the other nodes do not cover yet. Needs the raw RCON permission, since the command is not checked.
+
+```lua
+local result = pavlov.request(command, args, reply, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `command` | string | The mod's command, for example getPlayerHealth. |
+| `args` | list | In order, each without spaces. |
+| `reply` | string | The report type that answers it, for example player.health. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns a table with:
+
+- `response` (table): The report as the mod sent it.
+- `ms` (number): Round trip (ms).
+
+Needs the `pavlov.rcon` permission.
+
+### YokeLink helpers: getPlayerList, Player, rcon
+
+> Only on servers with YokeLink, like the functions above.
+
+On a server with YokeLink, every script also gets these globals, built on the
+`pavlov` functions above. They are named after the mod's own commands, and
+each also exists with a capital first letter (`GetPlayerList`, `GetPlayerPosition`).
+Every call is checked and counted like the script's own calls.
+
+```lua
+local players = getPlayerList()
+local p = players[1]
+print(p.ID)                                 -- "260"
+print(p.Position, p.Team, p.Health)
+print(p.Armour, p.Helmet)                   -- 100, true
+if p.Alive and not p.InVehicle then
+    print(p.Inventory[1])                   -- "Knife"
+end
+for _, slot in ipairs(p.Slots) do print(slot.slot, slot.item) end
+print(p.Name, p.SteamID, p.UID)
+local body = p.Body
+if body.prone then print("down, facing " .. body.bodyRotation.z) end
+if p:has("grenade") then p:notify("Careful with that") end
+```
+
+#### Players
+
+| Function | Returns | Notes |
+|---|---|---|
+| `getPlayerList()` | list of `Player` | Everybody on the server, as the mod knows them. |
+| `getPlayerPosition(player)` | vector | Where they are. |
+| `getPlayerTeam(player)` | number | Their team id. |
+| `getPlayerHealth(player)` | number | Their health. |
+| `getPlayerItems(player)` | items | `.inventory`, a list of the items in their slots (`"Knife"`, `"ak12"`), and `.slots`, every slot as `{slot, item, attachments}`. `.dominant` and `.nonDominant` (and `[1]`, `[2]`) are only filled by older versions of the mod: `"None"` otherwise. |
+| `getPlayerHandsPosition(player)` | hands | `.dominant` and `.nonDominant`, each with `.world` and `.relative` vectors. |
+| `getPlayerInfo(player)` | table | `.username`, `.steamID` and `.uid` (a number). Asked once a run for each player. |
+| `getPlayerBodyInfo(player)` | table | `.headRotation` and `.bodyRotation` (vectors in degrees; `.z` is the heading), `.velocity` (a number, 0 standing still), `.crouching` and `.prone` (booleans). |
+| `getPlayerArmourData(player)` | table | `.armour` (also `.armor`), 0 to 100, and `.helmet` (boolean). |
+| `getPlayerPawnData(player)` | table | `.isAlive`, `.isSpectating`, `.isMoving`, `.inVehicle` (booleans) and `.seatID` (a number). |
+| `Player(id)` | `Player` | A player from an id you already have: `Player("261").Health`. |
+| `Player.find(text)` | `Player` or nil | The player whose name or SteamID is `text` (any case), else the first whose name has it in it. Asks who each player is, once a run. |
+
+`player` is a `Player` or a player id. Each of these asks the mod and waits for its
+answer (up to 5 seconds), and raises an error when none comes; catch it with `pcall`
+to carry on.
+
+**Player.** What `getPlayerList` gives back.
+
+| Field | Type | What it is |
+|---|---|---|
+| `ID` | string | The YokeLink player id, for anything that takes one. |
+| `Position` | vector | `getPlayerPosition` for this player. |
+| `Team` | number | `getPlayerTeam`. |
+| `Health` | number | `getPlayerHealth`. |
+| `Armour` | number | `getPlayerArmourData(p).armour`. Also `Armor`. |
+| `Helmet` | boolean | `getPlayerArmourData(p).helmet`. |
+| `Items` | items | `getPlayerItems`. |
+| `Inventory` | list | `getPlayerItems(p).inventory`. |
+| `Slots` | list | `getPlayerItems(p).slots`. |
+| `Hands` | hands | `getPlayerHandsPosition`. |
+| `Info` | table | `getPlayerInfo`. |
+| `Name` | string | `getPlayerInfo(p).username`. |
+| `SteamID` | string | `getPlayerInfo(p).steamID`. |
+| `UID` | number | `getPlayerInfo(p).uid`. |
+| `Body` | table | `getPlayerBodyInfo`. |
+| `Pawn` | table | `getPlayerPawnData`. |
+| `Alive`, `Spectating`, `InVehicle` | boolean | From `getPlayerPawnData`. |
+| `:snapshot()` | table | `ID`, `Name`, `SteamID`, `UID`, `Position`, `Team`, `Health`, `Armour`, `Helmet`, `Items`, `Inventory`, `Slots`, `Body`, `Pawn` and `Alive` at once (one question each). |
+| `:has(item)` | boolean | Whether they carry an item, any case: `p:has("Knife")`. |
+| `:distance(other)` | number | How far they are from another `Player` or a vector. |
+
+Reading a property asks the mod each time (who they are is asked once a run), so keep
+it in a local when you use it twice. Properties cannot be set. Two `Player` values for
+the same id are equal (`==`), and `Player.is(value)` says whether a value is one.
+
+**Acting on a player.** These call the pavlov function of the same name on the player,
+by their SteamID, and return what it returns (`.message` says what was done). Each needs
+the permission that function needs.
+
+| Method | Calls | Notes |
+|---|---|---|
+| `:kick(reason)` | `pavlov.kick` | |
+| `:kill()` | `pavlov.kill` | |
+| `:slap(damage)` | `pavlov.slap` | 1 to 1000; 10 when left out. |
+| `:giveItem(item)` | `pavlov.give_item` | For example `"ak47"`. |
+| `:giveCash(amount)` | `pavlov.give_cash` | 1 to 16000. |
+| `:switchTeam(team)` | `pavlov.switch_team` | 0 or 1; the other team when left out. |
+| `:teleportTo(other)` | `pavlov.teleport` | `other` is a `Player`, or a SteamID or name. |
+| `:notify(message)` | `pavlov.plus.notify` | Needs RCON Plus. |
+| `:act(name, args)` | `pavlov.<name>` | Any pavlov player function, by its name, with its other inputs by name: `p:act("plus.godmode", { enabled = true })`. |
+
+**Vectors.** `.x`, `.y`, `.z`, also `[1]`, `[2]`, `[3]`. They add and subtract (`a - b`),
+multiply by a number (`v * 2`), print as `(x, y, z)`, and have `:length()` and
+`:distance(other)`. `Vector(x, y, z)` makes one.
+
+#### RCON
+
+| Function | Returns | Notes |
+|---|---|---|
+| `rcon(line)` | reply, ok | Sends one line to the game's RCON as typed (`rcon("ServerInfo")`): the game's reply as a table, and whether it worked. Needs the `pavlov.rcon` permission. |
+
+#### Checking the link
+
+These sit on `pavlov` beside `pavlov.link_status`, `pavlov.ping`, `pavlov.reports` and `pavlov.request` above.
+
+| Function | Returns | Notes |
+|---|---|---|
+| `pavlov.is_responding(seconds)` | boolean | Whether the mod sent anything in the last 90 seconds, or in the last `seconds`. Sends nothing to the game. |
+| `pavlov.debug(on)` | | Writes every YokeLink call, its arguments and its answer to the run log. `pavlov.debug(false)` stops. |
+| `dump(value)` | string | Any value as readable text, tables included. |
+
+```lua
+---@on pavlov.yokelink_handshake
+function onStart(event)
+    if event.restarted then
+        print("YokeLink " .. event.mod_version .. " loaded")
+    end
+end
+
+---@export
+function checkLink()
+    pavlov.debug(true)
+    local result = pavlov.ping()
+    if not result.ok then
+        print("No answer: " .. result.error)
+        return
+    end
+    print("Round trip " .. result.ms .. " ms, " .. #getPlayerList() .. " players")
+end
+```
+
+#### Old names
+
+Still work, deprecated: `yokelink.status()` (now `pavlov.link_status()`), `yokelink.isResponding()`
+(`pavlov.is_responding()`), `yokelink.ping()` (`pavlov.ping()`, which returns a table),
+`yokelink.reports()` (`pavlov.reports{}`), `yokelink.request()` (`pavlov.request()`),
+`yokelink.debug()` (`pavlov.debug()`), `yokelink.dump()` (`dump()`), and
+`pavlov.yokelink.*` / `yoke.pavlov.yokelink.*` (now `pavlov.*`). The first use of each in
+a run writes what to use instead to the run log.
