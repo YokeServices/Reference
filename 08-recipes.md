@@ -54,11 +54,11 @@ is [Your first graph](01-first-graph.md).)
 ```lua
 ---@on schedule cron="0 6 * * *"
 function morning_restart(event)
-    yoke.server.command("say Restarting in 5 minutes")
-    yoke.wait(240)
-    yoke.server.command("say Restarting in 1 minute")
-    yoke.wait(60)
-    yoke.server.restart()
+    server.command("say Restarting in 5 minutes")
+    wait(240)
+    server.command("say Restarting in 1 minute")
+    wait(60)
+    server.restart()
 end
 ```
 
@@ -77,21 +77,21 @@ local WEBHOOK = "https://discord.com/api/webhooks/your/webhook"
 
 ---@on server.crashed
 function on_crash(event)
-    local crashes = yoke.vars.get("crashes_today", 0, true) + 1
-    yoke.vars.set("crashes_today", crashes, true)
+    local crashes = vars.get("crashes_today", 0, true) + 1
+    vars.set("crashes_today", crashes, true)
 
     if crashes > 3 then
-        yoke.web.discord(WEBHOOK, "Crashed again (" .. crashes .. " today). Leaving it off; please take a look.", "Crash")
+        web.discord(WEBHOOK, "Crashed again (" .. crashes .. " today). Leaving it off; please take a look.", "Crash")
         return
     end
 
-    yoke.web.discord(WEBHOOK, "The server crashed (" .. crashes .. " today). Starting it again.", "Crash")
-    yoke.server.start()
+    web.discord(WEBHOOK, "The server crashed (" .. crashes .. " today). Starting it again.", "Crash")
+    server.start()
 end
 
 ---@on schedule cron="0 0 * * *"
 function reset_count(event)
-    yoke.vars.set("crashes_today", 0, true)
+    vars.set("crashes_today", 0, true)
 end
 ```
 
@@ -107,7 +107,7 @@ A backup every night at 03:00 that makes room for itself.
 ```lua
 ---@on schedule cron="0 3 * * *"
 function nightly_backup(event)
-    yoke.server.backup{ name = "nightly", replace_oldest = true }
+    server.backup{ name = "nightly", replace_oldest = true }
 end
 ```
 
@@ -155,7 +155,7 @@ end
 
 ---@on schedule cron="30 4 * * *"
 function clean_logs(event)
-    local folder = yoke.file.list{ path = "/logs", files_only = true }
+    local folder = file.list{ path = "/logs", files_only = true }
     local week_ago = os.time() - 7 * 24 * 60 * 60
     local old = {}
 
@@ -168,14 +168,14 @@ function clean_logs(event)
     end
 
     if #old > 0 then
-        yoke.file.delete(old)
+        file.delete(old)
     end
 
     print("Deleted " .. #old .. " old logs")
 end
 ```
 
-The script makes just two `yoke` calls however many files there are: one
+The script makes just two panel calls however many files there are: one
 to list, one to delete. Deleting needs the file delete permission.
 
 ## Change a config value from a Run button
@@ -192,14 +192,14 @@ function set_max_players(event)
     local max = tonumber(event.input)
 
     if max == nil or max < 1 or max > 200 then
-        yoke.stop("Type a number from 1 to 200 in the Run window.")
+        stop("Type a number from 1 to 200 in the Run window.")
     end
 
-    local file = yoke.file.read("/server.properties")
-    local updated = file.content:gsub("max%-players=%d+", "max-players=" .. max)
+    local props = file.read("/server.properties")
+    local updated = props.content:gsub("max%-players=%d+", "max-players=" .. max)
 
-    yoke.file.write("/server.properties", updated)
-    yoke.server.command("say Player limit is now " .. max .. " after the next restart")
+    file.write("/server.properties", updated)
+    server.command("say Player limit is now " .. max .. " after the next restart")
 end
 ```
 
@@ -216,10 +216,10 @@ settings you can change there can be changed this way.
 
 ```lua
 local function switch(value, message)
-    yoke.startup.set("MAX_PLAYERS", value)
-    yoke.server.command("say " .. message)
-    yoke.wait(60)
-    yoke.server.restart()
+    startup.set("MAX_PLAYERS", value)
+    server.command("say " .. message)
+    wait(60)
+    server.restart()
 end
 
 ---@on schedule cron="0 18 * * 5"
@@ -252,7 +252,7 @@ On Member joined → Send message.
 ```lua
 ---@on discord.member_joined
 function welcome(event)
-    yoke.discord.send("welcome", "Welcome <@" .. event.user_id .. ">! Have a look at the rules first.")
+    discord.send("welcome", "Welcome <@" .. event.user_id .. ">! Have a look at the rules first.")
 end
 ```
 
@@ -263,11 +263,11 @@ end
 ```lua
 ---@on discord.command name=status description="How is the server doing?"
 function status_command(event)
-    local s = yoke.server.status()
+    local s = server.status()
     local text = string.format("The server is %s, using %d MB of memory and %.1f%% CPU.",
         s.state, math.floor(s.memory), s.cpu)
 
-    yoke.discord.reply(event.interaction_id, text)
+    discord.reply(event.interaction_id, text)
 end
 ```
 
@@ -294,13 +294,13 @@ end
 ---@on discord.command name=restart description="Restart the game server"
 function restart_command(event)
     if not has_role(event.roles, "Admin") then
-        yoke.discord.reply{ interaction_id = event.interaction_id, content = "Only admins can do that.", ephemeral = true }
+        discord.reply{ interaction_id = event.interaction_id, content = "Only admins can do that.", ephemeral = true }
         return
     end
 
-    yoke.discord.reply(event.interaction_id, "Restarting the server now.")
-    yoke.server.command("say Restarting now, back in a minute")
-    yoke.server.restart()
+    discord.reply(event.interaction_id, "Restarting the server now.")
+    server.command("say Restarting now, back in a minute")
+    server.restart()
 end
 ```
 
@@ -323,9 +323,9 @@ On Server online → Add to variable → Send command.
 ```lua
 ---@on server.online
 function count_start(event)
-    local starts = yoke.data.add_to_variable{ key = "starts", by = 1, scope = "server" }
-    yoke.wait(20)   -- give the game a moment to finish loading
-    yoke.server.command("say Server start number " .. starts)
+    local starts = data.add_to_variable{ key = "starts", by = 1, scope = "server" }
+    wait(20)   -- give the game a moment to finish loading
+    server.command("say Server start number " .. starts)
 end
 ```
 
@@ -339,13 +339,13 @@ permission. Only `https` addresses on the public internet can be reached.
 ```lua
 ---@on manual
 function check_api(event)
-    local ok, response = pcall(yoke.web.request, {
+    local ok, response = pcall(web.request, {
         url = "https://api.example.com/status",
         parser = "json",
     })
 
     if not ok then
-        yoke.stop("Could not reach the site: " .. tostring(response))
+        stop("Could not reach the site: " .. tostring(response))
     end
 
     if response.ok then
@@ -399,7 +399,7 @@ players' screens).
 ```lua
 ---@on pavlov.player_joined first_time=true
 function welcome_new(event)
-    yoke.pavlov.plus.notify(event.uid, "Welcome to the server, " .. event.name .. "! Be nice and have fun.")
+    pavlov.plus.notify(event.uid, "Welcome to the server, " .. event.name .. "! Be nice and have fun.")
 end
 ```
 
@@ -417,23 +417,23 @@ counts live in one kept value, cleared whenever the map changes.
 ```lua
 ---@on pavlov.kill kind=team_kill
 function on_team_kill(event)
-    local counts = yoke.vars.get("team_kills", {}, true)
+    local counts = vars.get("team_kills", {}, true)
     -- "id" in front keeps a numeric player id a text field name.
     local key = "id" .. event.killer_uid
 
     counts[key] = (counts[key] or 0) + 1
-    yoke.vars.set("team_kills", counts, true)
+    vars.set("team_kills", counts, true)
 
     if counts[key] >= 3 then
-        yoke.pavlov.kick(event.killer_uid, "Team killing")
+        pavlov.kick(event.killer_uid, "Team killing")
     else
-        yoke.pavlov.plus.notify(event.killer_uid, "Team kill " .. counts[key] .. " of 3. Watch your fire!")
+        pavlov.plus.notify(event.killer_uid, "Team kill " .. counts[key] .. " of 3. Watch your fire!")
     end
 end
 
 ---@on pavlov.map_changed
 function reset_team_kills(event)
-    yoke.vars.delete("team_kills", true)
+    vars.delete("team_kills", true)
 end
 ```
 
@@ -448,7 +448,7 @@ for the server.
 ---@on pavlov.map_ended
 function top_player(event)
     if event.top_player ~= nil and event.top_player ~= "" then
-        yoke.pavlov.plus.notify{
+        pavlov.plus.notify{
             message = "Top player this map: " .. event.top_player .. "!",
             target = "All",
         }
