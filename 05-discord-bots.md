@@ -174,7 +174,7 @@ choice made**. Menu options are a list like `eu:Europe` and
 
 ## In Lua
 
-Every Discord node is also a Lua function under `yoke.discord`, and every
+Every Discord node is also a Lua function under `discord`, and every
 Discord event can start a script with `---@on discord.<event>`. See
 [Lua scripting](06-lua-scripting.md) and the
-[Lua function reference](reference/lua-api.md#discord-yokediscord).
+[Lua function reference](reference/lua-api.md#discord-discord).
