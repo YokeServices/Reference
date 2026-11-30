@@ -13,7 +13,7 @@ allowance. These are the current limits.
 | Nodes per graph | 200 |
 | Steps per run (each node a run goes through) | 1,000 |
 | Working time per run (waits not counted) | 60 seconds |
-| Waiting per run (Wait nodes and `yoke.wait` together) | 300 seconds |
+| Waiting per run (Wait nodes and `wait` together) | 300 seconds |
 | Runs per graph per minute (more are dropped, and counted on the card) | 30 |
 | Runs started by events, per server per hour | 3,000 |
 | Lines kept in one run's log | 500 |
@@ -51,7 +51,7 @@ can catch) until the hour turns over. Normal use never comes close.
 
 See [Lua language reference, Limits](07-lua-reference.md#limits): 25
 scripts of up to 64 KB, and per call 100 ms of processor time, 16 MB of
-memory and 100 `yoke` calls.
+memory and 100 panel function calls.
 
 ## What is not allowed
 
