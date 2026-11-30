@@ -69,7 +69,7 @@ Reference, for looking things up:
 
 - [Events reference](reference/events.md): every event and what it carries.
 - [Nodes reference](reference/nodes.md): every node, its inputs, outputs and settings.
-- [Lua function reference](reference/lua-api.md): every `yoke.*` function.
+- [Lua function reference](reference/lua-api.md): every function a script can call.
 
 ## Who can use it
 
