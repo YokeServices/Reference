@@ -3099,3 +3099,210 @@ Changes the VPN and ban evasion rules, for example to tighten them for an event 
 | Setting | VPN and hosting |  | One of: Leave as it is, Off, Flag, Kick. |
 | Setting | Ban evasion |  | One of: Leave as it is, Off, Flag, Kick, Ban. |
 | Setting | Banned address |  | One of: Leave as it is, Kick, Ban the account. |
+
+### Pavlov YokeLink
+
+> Only on servers with YokeLink: the Pavlov mod that answers the panel, for server owners in the YokeLink beta. Each question goes to the mod over RCON and waits up to 5 seconds for its answer.
+
+#### YokeLink status
+
+Whether the mod has shaken hands with the panel and is still sending: when it last did each, its version and its boot id. Never fails and sends nothing to the game.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| Out | Linked | Yes/no | The mod has shaken hands at least once. |
+| Out | Responding | Yes/no | It sent something in the last 90 seconds. |
+| Out | Seconds since | Number | Since its last handshake or report; -1 if never. |
+| Out | Mod version | Text |  |
+| Out | Handshakes | Number |  |
+| Out | Last handshake | Text |  |
+| Out | Last report | Text |  |
+| Out | Boot id | Text | Changes each time the mod loads. |
+
+#### Ping YokeLink
+
+Asks the mod for the player list and times the answer: the full round trip, RCON out and the report back. Never fails: no answer reads as ok false with the reason.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Answered | Yes/no |  |
+| Out | Round trip (ms) | Number |  |
+| Out | Error | Text | Why it did not answer, else blank. |
+
+#### YokeLink reports
+
+The last reports the mod sent, newest first, each with its id, type, data and time. For seeing what it sends; reports are kept for 7 days.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Type | Text | Only this report type, for example player.position. Blank for all. |
+| In | How many | Number | Up to 50. Default: 10. |
+| Out | Reports | List |  |
+
+#### Player list
+
+The ids of the players on the server, as the mod knows them. Asks the mod over RCON (getPlayerList) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Player list | List |  |
+
+#### Player position
+
+Where a player is: {x, y, z} in game units. Asks the mod over RCON (getPlayerPosition) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Player position | JSON |  |
+
+#### Player team
+
+A player's team id. Asks the mod over RCON (getPlayerTeam) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Player team | Number |  |
+
+#### Player health
+
+A player's health. Asks the mod over RCON (getPlayerHealth) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Player health | Number |  |
+
+#### Player items
+
+What a player carries, slot by slot. Asks the mod over RCON (getPlayerItems) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | In hands | List | [dominant hand, other hand], "None" for an empty hand. Only filled by older versions of the mod. |
+| Out | Inventory | List | The items in their inventory slots, empty ones left out: for example Knife, ak12, Grenade. |
+| Out | Slots | List | Every inventory slot in order: {slot, item, attachments}, item "None" when empty. |
+
+#### Player hands position
+
+Where a player's hands are: {dominant, nonDominant}, each {local, world} as {x, y, z}. Asks the mod over RCON (getPlayerHandsPosition) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Player hands position | JSON |  |
+
+#### Player info
+
+Who a player is: their username, Steam id and uid. Asks the mod over RCON (getPlayerInfo) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Username | Text |  |
+| Out | Steam id | Text | As the mod sends it. |
+| Out | Uid | Number | The game's own number for the player. |
+
+#### Player body
+
+How a player's body is: where the head and body face, how fast they move, crouching, prone. Asks the mod over RCON (getPlayerBodyInfo) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Head rotation | JSON | {x, y, z} in degrees; z is the heading. |
+| Out | Body rotation | JSON | {x, y, z} in degrees; z is the heading. |
+| Out | Speed | Number | How fast they move, in game units a second; 0 standing still. |
+| Out | Crouching | Yes/no |  |
+| Out | Prone | Yes/no |  |
+
+#### Player armour
+
+A player's armour and whether they have a helmet. Asks the mod over RCON (getPlayerArmourData) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Armour | Number | How much armour they have left, 0 to 100. |
+| Out | Helmet | Boolean | Whether they wear a helmet. |
+
+#### Player state
+
+Whether a player is alive, spectating, moving or in a vehicle, and which seat. Asks the mod over RCON (getPlayerPawnData) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Alive | Boolean |  |
+| Out | Spectating | Boolean |  |
+| Out | Moving | Boolean |  |
+| Out | In a vehicle | Boolean |  |
+| Out | Seat | Number | Their seat in the vehicle; 0 when not in one. |
+
+#### YokeLink request
+
+Sends any command the mod has over RCON and waits for the report that answers it. For commands the other nodes do not cover yet. Needs the raw RCON permission, since the command is not checked.
+
+- Needs the `pavlov.rcon` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Command | Text | The mod's command, for example getPlayerHealth. |
+| In | Arguments | List | In order, each without spaces. |
+| In | Answer type | Text | The report type that answers it, for example player.health. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Answer | JSON | The report as the mod sent it. |
+| Out | Round trip (ms) | Number |  |
