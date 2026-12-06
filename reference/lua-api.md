@@ -4557,6 +4557,13 @@ if p:has("grenade") then p:notify("Careful with that") end
 | `getPlayerBodyInfo(player)` | table | `.headRotation` and `.bodyRotation` (vectors in degrees; `.z` is the heading), `.velocity` (a number, 0 standing still), `.crouching` and `.prone` (booleans). |
 | `getPlayerArmourData(player)` | table | `.armour` (also `.armor`), 0 to 100, and `.helmet` (boolean). |
 | `getPlayerPawnData(player)` | table | `.isAlive`, `.isSpectating`, `.isMoving`, `.inVehicle` (booleans) and `.seatID` (a number). |
+| `getPlayerCash(player)` | number | Their cash. |
+| `getPlayerScore(player)` | number | Their score this match. |
+| `getPlayerSkin(player)` | string | Their skin id, for example `"russian1"`. |
+| `getPlayerBotStatus(player)` | boolean | Whether they are a bot. |
+| `getPlayerSessionInfo(player)` | table | `.playtimeSeconds`, seconds since they joined. |
+| `getPlayerLineOfSight(player)` | table | What they look at: `.blockingHit` and `.isPlayer` (booleans), `.player` (that `Player`, nil when it is not one), `.playerID`, `.hitActor`, `.hitComponent` and `.impactPoint` (a vector). |
+| `getPlayerDistanceTo(player, other)` | number | How far apart two players are, in game units, measured by the game in one question (`p:distance(other)` asks for both positions). |
 | `Player(id)` | `Player` | A player from an id you already have: `Player("261").Health`. |
 | `Player.find(text)` | `Player` or nil | The player whose name or SteamID is `text` (any case), else the first whose name has it in it. Asks who each player is, once a run. |
 
@@ -4585,6 +4592,12 @@ to carry on.
 | `Body` | table | `getPlayerBodyInfo`. |
 | `Pawn` | table | `getPlayerPawnData`. |
 | `Alive`, `Spectating`, `InVehicle` | boolean | From `getPlayerPawnData`. |
+| `Cash` | number | `getPlayerCash`. |
+| `Score` | number | `getPlayerScore`. |
+| `Skin` | string | `getPlayerSkin`. |
+| `IsBot` | boolean | `getPlayerBotStatus`. |
+| `Playtime` | number | `getPlayerSessionInfo(p).playtimeSeconds`. |
+| `Sight` | table | `getPlayerLineOfSight`. |
 | `:snapshot()` | table | `ID`, `Name`, `SteamID`, `UID`, `Position`, `Team`, `Health`, `Armour`, `Helmet`, `Items`, `Inventory`, `Slots`, `Body`, `Pawn` and `Alive` at once (one question each). |
 | `:has(item)` | boolean | Whether they carry an item, any case: `p:has("Knife")`. |
 | `:distance(other)` | number | How far they are from another `Player` or a vector. |
