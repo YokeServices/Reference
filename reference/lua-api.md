@@ -4369,6 +4369,133 @@ Returns a table with:
 
 Needs the `pavlov.read` permission.
 
+#### pavlov.player_cash
+
+**Player cash.** How much cash a player has. Asks the mod over RCON (getPlayerCash) and waits for its answer.
+
+```lua
+local result = pavlov.player_cash(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns `cash` (number): Their money this match.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_score
+
+**Player score.** A player's score this match. Asks the mod over RCON (getPlayerScore) and waits for its answer.
+
+```lua
+local result = pavlov.player_score(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns `score` (number): Score.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_skin
+
+**Player skin.** Which skin a player wears. Asks the mod over RCON (getPlayerSkin) and waits for its answer.
+
+```lua
+local result = pavlov.player_skin(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns `skin` (string): The skin id, for example russian1.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_bot
+
+**Player is a bot.** Whether a player is a bot. Asks the mod over RCON (getPlayerBotStatus) and waits for its answer.
+
+```lua
+local result = pavlov.player_bot(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns `bot` (boolean): True for a bot, false for a real player.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_session
+
+**Player session.** How long a player has been on the server. Asks the mod over RCON (getPlayerSessionInfo) and waits for its answer.
+
+```lua
+local result = pavlov.player_session(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns `playtime` (number): Seconds since they joined.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_sight
+
+**Player line of sight.** What a player is looking at: whether it is a player, which one, and where. Asks the mod over RCON (getPlayerLineOfSight) and waits for its answer.
+
+```lua
+local result = pavlov.player_sight(player, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns a table with:
+
+- `hit` (boolean): Their aim meets something.
+- `is_player` (boolean): What they look at is a player.
+- `player` (string): That player's id; blank when it is not a player.
+- `actor` (string): The game object they look at.
+- `component` (string): The part of it their aim meets.
+- `point` (table): Where their aim meets it: {x, y, z} in game units.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.player_distance
+
+**Distance between players.** How far one player is from another, worked out by the game. Asks the mod over RCON (getPlayerDistanceTo) and waits for its answer.
+
+```lua
+local result = pavlov.player_distance(player, other, timeout)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `player` | string | The id from the player list. |
+| `other` | string | The id from the player list. |
+| `timeout` | number | Wait up to (s). Default: 5. |
+
+Returns `distance` (number): In game units (centimetres).
+
+Needs the `pavlov.read` permission.
+
 #### pavlov.request
 
 **YokeLink request.** Sends any command the mod has over RCON and waits for the report that answers it. For commands the other nodes do not cover yet. Needs the raw RCON permission, since the command is not checked.

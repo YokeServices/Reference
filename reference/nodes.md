@@ -3291,6 +3291,103 @@ Whether a player is alive, spectating, moving or in a vehicle, and which seat. A
 | Out | In a vehicle | Boolean |  |
 | Out | Seat | Number | Their seat in the vehicle; 0 when not in one. |
 
+#### Player cash
+
+How much cash a player has. Asks the mod over RCON (getPlayerCash) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Cash | Number | Their money this match. |
+
+#### Player score
+
+A player's score this match. Asks the mod over RCON (getPlayerScore) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Score | Number |  |
+
+#### Player skin
+
+Which skin a player wears. Asks the mod over RCON (getPlayerSkin) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Skin | Text | The skin id, for example russian1. |
+
+#### Player is a bot
+
+Whether a player is a bot. Asks the mod over RCON (getPlayerBotStatus) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Bot | Boolean | True for a bot, false for a real player. |
+
+#### Player session
+
+How long a player has been on the server. Asks the mod over RCON (getPlayerSessionInfo) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Playtime (s) | Number | Seconds since they joined. |
+
+#### Player line of sight
+
+What a player is looking at: whether it is a player, which one, and where. Asks the mod over RCON (getPlayerLineOfSight) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Hit | Boolean | Their aim meets something. |
+| Out | Is a player | Boolean | What they look at is a player. |
+| Out | Player id | Text | That player's id; blank when it is not a player. |
+| Out | Actor | Text | The game object they look at. |
+| Out | Component | Text | The part of it their aim meets. |
+| Out | Point | JSON | Where their aim meets it: {x, y, z} in game units. |
+
+#### Distance between players
+
+How far one player is from another, worked out by the game. Asks the mod over RCON (getPlayerDistanceTo) and waits for its answer.
+
+- Needs the `pavlov.read` permission.
+- Needs YokeLink on the server.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Player id | Text | The id from the player list. |
+| In | Other player id | Text | The id from the player list. |
+| In | Wait up to (s) | Number | Default: 5. |
+| Out | Distance | Number | In game units (centimetres). |
+
 #### YokeLink request
 
 Sends any command the mod has over RCON and waits for the report that answers it. For commands the other nodes do not cover yet. Needs the raw RCON permission, since the command is not checked.
