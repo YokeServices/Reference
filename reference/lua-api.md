@@ -33,6 +33,7 @@ On a Pavlov VR server with YokeLink, scripts also get `getPlayerList`, `Player` 
 - [Files: file](#files-file)
 - [Databases: db](#databases-db)
 - [Data and kept values: data](#data-and-kept-values-data)
+- [Charts: chart](#charts-chart)
 - [Text: text](#text-text)
 - [Math: math](#math-math)
 - [Lists: list](#lists-list)
@@ -856,6 +857,49 @@ local type = data.type_of(value)
 | `value` | any | Value. |
 
 Returns `type` (string): Type.
+
+## Charts: chart
+
+### chart.create
+
+**Make a chart.** Draws a line, area, stacked area or bar chart and gives back a link to the image (PNG), for a Discord embed's image or anywhere else. The link works for the hours chosen (1 to 168), then the image is deleted.
+
+```lua
+local result = chart.create(title, subtitle, labels, series, unit)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `title` | string | Title. |
+| `subtitle` | string | Subtitle. |
+| `labels` | list | One per point, along the bottom. Unix times or ISO dates are formatted for you. |
+| `series` | any | A list of numbers for one line, or a list of { name, values, color } for several (up to 10). |
+| `unit` | string | Shown with the values: "$", "%", "ms" ... |
+| `type` (by name only) | setting | One of `"area"`, `"line"`, `"stacked"`, `"bar"`. Default: "area". |
+| `theme` (by name only) | setting | One of `"dark"`, `"light"`. Default: "dark". |
+| `width` (by name only) | setting | Width (px), 300 to 2000. Default: 1000. |
+| `height` (by name only) | setting | Height (px), 200 to 1200. Default: 420. |
+| `hours` (by name only) | setting | Keep for (hours), 1 to 168. Default: 24. |
+
+Returns a table with:
+
+- `url` (string): Image link.
+- `expires_at` (string): Expires at.
+
+Needs the `nodes.read` permission. A server can make up to 120 charts an hour (the host can change this).
+
+A player count chart for a Discord embed:
+
+```lua
+local counts = pavlov.population{ days = 7 }
+local drawn = chart.create{
+    title = "Players, last 7 days",
+    labels = counts.labels,
+    series = { { name = "Players", values = counts.values } },
+    hours = 3,
+}
+discord.send{ channel = "#status", embed = { title = "Activity", image = drawn.url } }
+```
 
 ## Text: text
 
@@ -1919,7 +1963,7 @@ Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 **Edit message.** Changes a message the bot sent.
 
 ```lua
-local message_id = discord.edit(channel, message_id, content, embed, components)
+local message_id = discord.edit(channel, message_id, content, embed, components, embeds)
 ```
 
 | Argument | Type | Notes |
@@ -1929,6 +1973,7 @@ local message_id = discord.edit(channel, message_id, content, embed, components)
 | `content` | string | Blank leaves the text as it is when an embed or components are given. |
 | `embed` | table | Embed. |
 | `components` | table | An empty list removes the buttons. |
+| `embeds` | table | A list of embeds, up to 10 in all; replaces every embed on the message. |
 
 Returns `message_id` (string): Message id.
 
@@ -2222,7 +2267,7 @@ Needs the `nodes.discord` permission. Needs a Discord bot on the server.
 **Reply to command.** Answers a slash command, button or menu choice. The interaction comes from the event that started the graph and stays valid for 15 minutes; the first reply edits the "thinking" placeholder, later ones follow up.
 
 ```lua
-local message_id = discord.reply(interaction_id, content, embed, components)
+local message_id = discord.reply(interaction_id, content, embed, components, embeds)
 ```
 
 | Argument | Type | Notes |
@@ -2231,6 +2276,7 @@ local message_id = discord.reply(interaction_id, content, embed, components)
 | `content` | string | Content. |
 | `embed` | table | Embed. |
 | `components` | table | Components. |
+| `embeds` | table | A list of embeds, up to 10 in all. |
 | `ephemeral` (by name only) | setting | For follow ups on a command; the first reply keeps the command's own setting. Default: false. |
 
 Returns `message_id` (string): Message id.
@@ -2302,7 +2348,7 @@ Needs a Discord bot on the server.
 **Send message.** Posts a message in a channel: text, an embed, buttons or a menu.
 
 ```lua
-local result = discord.send(channel, content, embed, components, reply_to)
+local result = discord.send(channel, content, embed, components, reply_to, embeds)
 ```
 
 | Argument | Type | Notes |
@@ -2312,6 +2358,7 @@ local result = discord.send(channel, content, embed, components, reply_to)
 | `embed` | table | From a Build embed node. |
 | `components` | table | From Build row, Build button or Build select menu. |
 | `reply_to` | string | Optional: a message id to reply to. |
+| `embeds` | table | A list of embeds, up to 10 in all. |
 
 Returns a table with:
 
@@ -2712,6 +2759,25 @@ Returns a table with:
 
 Needs the `pavlov.kill` permission.
 
+#### pavlov.leaderboard
+
+**Leaderboard.** The top players of everyone who has played here, online or not: by playtime, kills or kill ratio (kills over deaths, from the game log). Ids are given so a script can look a player up.
+
+```lua
+local players = pavlov.leaderboard()
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `by` (by name only) | setting | One of `"playtime"`, `"kills"`, `"kd"`. Default: "playtime". |
+| `limit` (by name only) | setting | How many, 1 to 50. Default: 10. |
+| `days` (by name only) | setting | Days back (kills and ratio). Kills and deaths come from the game log, which keeps 180 days. Default: 30. |
+| `min_kills` (by name only) | setting | Fewest kills to rank by ratio, so one lucky kill is not a ratio of 1. Default: 25. |
+
+Returns `players` (list): Best first: rank, uid, name, playtime (s), kills, deaths, ratio, online, last_seen.
+
+Needs the `pavlov.read` permission.
+
 #### pavlov.map_list
 
 **Map rotation.** The maps in rotation, from the game (what it is running with) or from Game.ini (what it will run with after a restart).
@@ -2896,6 +2962,7 @@ Returns a table with:
 - `maps` (list): Most played first: label, sessions.
 - `modes` (list): Modes.
 - `actions` (list): The last 50 things done to them, newest first.
+- `combat` (table): From the game log, all it keeps: kills, deaths, headshots, bombs_planted, bombs_defused, weapons (most used first), killed_by.
 
 Needs the `pavlov.read` permission.
 
@@ -2918,6 +2985,30 @@ Returns a table with:
 - `count` (number): Count.
 - `uids` (list): Player ids.
 - `names` (list): Names.
+
+Needs the `pavlov.read` permission.
+
+#### pavlov.population
+
+**Player count history.** How many were on the server over the last days, one point per hour (or per day), from the poll's minute by minute samples. Ready for "Make a chart": labels are the times, values the counts.
+
+```lua
+local result = pavlov.population()
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `days` (by name only) | setting | Days back. Default: 7. |
+| `step` (by name only) | setting | One point per `"hour"` or `"day"`. Default: "hour". |
+| `measure` (by name only) | setting | Each point is `"peak"` (the most at once) or `"average"`. Default: "peak". |
+
+Returns a table with:
+
+- `labels` (list): Unix time of each point.
+- `values` (list): Players.
+- `peak` (number): Most at once.
+- `average` (number): Average.
+- `max_players` (number): The slot count at the last sample.
 
 Needs the `pavlov.read` permission.
 

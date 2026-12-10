@@ -37,6 +37,8 @@ Pavlov VR:
 - [Welcome first time players](#welcome-first-time-players)
 - [Kick repeat team killers](#kick-repeat-team-killers)
 - [Announce the top player when a map ends](#announce-the-top-player-when-a-map-ends)
+- [Player count chart](#player-count-chart)
+- [Top 10 by playtime](#top-10-by-playtime)
 
 ---
 
@@ -455,3 +457,51 @@ function top_player(event)
     end
 end
 ```
+
+## Player count chart
+
+Posts a chart of how many were on over the last 7 days, every morning.
+
+**Graph:** On schedule (daily, 09:00) → **Player count history** (Days back
+7) → **Make a chart** (link Times to Labels, Players to Series; Title
+"Players, last 7 days"; Keep for 24 hours) → **Build embed** (Image: the
+chart's Image link) → **Send message** to `#stats`.
+
+**Lua:**
+
+```lua
+---@on schedule cron="0 9 * * *"
+function player_chart()
+    local counts = pavlov.population{ days = 7 }
+    local drawn = chart.create{
+        title = "Players, last 7 days",
+        subtitle = "Most at once: " .. counts.peak,
+        labels = counts.labels,
+        series = { { name = "Players", values = counts.values } },
+    }
+    discord.send{ channel = "#stats", embed = { title = "Activity", image = drawn.url } }
+end
+```
+
+Several series in one chart, such as one per team, use `type = "stacked"`
+and a `series` of `{ name, values }` entries.
+
+## Top 10 by playtime
+
+A `/top` command for everyone who has played here, online or not.
+
+**Lua:**
+
+```lua
+---@on discord.command name=top description="Most time played"
+function top(event)
+    local lines = {}
+    for _, p in ipairs(pavlov.leaderboard{ by = "playtime", limit = 10 }) do
+        table.insert(lines, p.rank .. ". " .. p.name .. " (" .. math.floor(p.playtime / 3600) .. " h)")
+    end
+    discord.reply{ interaction_id = event.interaction_id, content = table.concat(lines, "\n") }
+end
+```
+
+`by = "kd"` ranks by kill ratio instead (players with at least 25 kills in
+the last 30 days, unless you change `min_kills` and `days`).

@@ -169,6 +169,13 @@ choice made**. Menu options are a list like `eu:Europe` and
   "in 5 minutes" with the Relative style.
 - **Build embed** makes a rich message: title, text, colour (`#5865F2`),
   image, fields (a list of `Name: value` lines).
+- **More embeds** on Send message, Reply to command and Edit message takes a
+  list of embeds, so one message can carry up to 10 (the Embed pin counts
+  as the first).
+- **Make a chart** (in the Data group) draws a line, area, stacked area or
+  bar chart and gives back a link to the image. Put the link in an embed's
+  image. The link works for the hours you choose (up to a week). See
+  [Player count chart](08-recipes.md#player-count-chart).
 - **Set bot status** sets what the bot is "Playing" or "Watching", and
   whether it shows as online, idle or do not disturb.
 

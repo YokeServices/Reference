@@ -44,6 +44,7 @@ Posts a message in a channel: text, an embed, buttons or a menu.
 | In | Channel | Text | A channel by name (with or without #) or id. Usually linked from an event. |
 | In | Content | Text | Up to 2000 characters. Markdown works. |
 | In | Embed | JSON | From a Build embed node. |
+| In | More embeds | JSON | Link only. A list of embeds, up to 10 in all. |
 | In | Components | JSON | From Build row, Build button or Build select menu. |
 | In | Reply to message | Text | Optional: a message id to reply to. |
 | Out | Message id | Text |  |
@@ -62,6 +63,7 @@ Answers a slash command, button or menu choice. The interaction comes from the e
 | In | Interaction | Text | Link from "Slash command", "Button pressed" or "Menu choice made". |
 | In | Content | Text |  |
 | In | Embed | JSON |  |
+| In | More embeds | JSON | Link only. A list of embeds, up to 10 in all. |
 | In | Components | JSON |  |
 | Out | Message id | Text |  |
 | Setting | Only they see it |  | For follow ups on a command; the first reply keeps the command's own setting. |
@@ -79,6 +81,7 @@ Changes a message the bot sent.
 | In | Message id | Text |  |
 | In | Content | Text | Blank leaves the text as it is when an embed or components are given. |
 | In | Embed | JSON |  |
+| In | More embeds | JSON | Link only. A list of embeds, up to 10 in all; replaces every embed on the message. |
 | In | Components | JSON | An empty list removes the buttons. |
 | Out | Message id | Text |  |
 
@@ -1268,6 +1271,30 @@ Says what kind of value this is: string, number, boolean, list or json.
 | In | Value | Anything |  |
 | Out | Type | Text |  |
 
+### Make a chart
+
+Draws a line, area, stacked area or bar chart and gives back a link to the image (PNG), for a Discord embed's image or anywhere else. The link works for the hours chosen (1 to 168), then the image is deleted.
+
+- Needs the `nodes.read` permission.
+- A server can make up to 120 charts an hour (the host can change this).
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| In | Title | Text |  |
+| In | Subtitle | Text |  |
+| In | Labels | List | One per point, along the bottom. Unix times or ISO dates are formatted for you. |
+| In | Series | Anything | A list of numbers for one line, or a list of { name, values, color } for several (up to 10). |
+| In | Unit | Text | Shown with the values: "$", "%", "ms" ... |
+| Out | Image link | Text |  |
+| Out | Expires at | Text |  |
+| Setting | Type |  | One of: Area, Line, Stacked area, Bar. |
+| Setting | Theme |  | One of: Dark, Light. |
+| Setting | Width (px) |  | 300 to 2000. |
+| Setting | Height (px) |  | 200 to 1200. |
+| Setting | Keep for (hours) |  | 1 to 168. |
+
+Put the image link in a Build embed node's image to show the chart in Discord. Up to 2000 points per series.
+
 ## Text
 
 ### Join text
@@ -2000,7 +2027,41 @@ When a player tends to be on and what they played: their recent sessions, the ho
 | Out | Maps | List | Most played first: label, sessions. |
 | Out | Modes | List |  |
 | Out | Admin actions | List | The last 50 things done to them, newest first. |
+| Out | Combat | JSON | From the game log, all it keeps: kills, deaths, headshots, bombs_planted, bombs_defused, weapons (most used first), killed_by. |
 | Setting | Days back |  |  |
+
+#### Leaderboard
+
+The top players of everyone who has played here, online or not: by playtime, kills or kill ratio (kills over deaths, from the game log). Ids are given so a script can look a player up.
+
+- Needs the `pavlov.read` permission.
+- No arrow pins: works its value out whenever a node reads it.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| Out | Players | List | Best first: rank, uid, name, playtime (s), kills, deaths, ratio, online, last_seen. |
+| Setting | Rank by |  | One of: Playtime, Kills, Kill ratio. |
+| Setting | How many |  | 1 to 50. |
+| Setting | Days back (kills and ratio) |  | Kills and deaths come from the game log, which keeps 180 days. |
+| Setting | Fewest kills to rank by ratio |  | So one lucky kill is not a ratio of 1. |
+
+#### Player count history
+
+How many were on the server over the last days, one point per hour (or per day), from the poll's minute by minute samples. Ready for "Make a chart": labels are the times, values the counts.
+
+- Needs the `pavlov.read` permission.
+- No arrow pins: works its value out whenever a node reads it.
+
+| | Pin | Type | Notes |
+|---|---|---|---|
+| Out | Times | List | Unix time of each point. |
+| Out | Players | List |  |
+| Out | Most at once | Number |  |
+| Out | Average | Number |  |
+| Out | Max players | Number | The slot count at the last sample. |
+| Setting | Days back |  |  |
+| Setting | One point per |  | One of: Hour, Day. |
+| Setting | Value |  | One of: The most at once, The average. |
 
 #### Recent game events
 

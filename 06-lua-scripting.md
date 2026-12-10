@@ -77,6 +77,14 @@ other scripts export.
 - **Unsaved changes are kept in your browser**, so closing the tab loses
   nothing. They come back when you return.
 
+### Copy docs for AI
+
+**Copy docs for AI** (top right, the sparkles button) copies a guide to
+this panel's Lua for an AI assistant: the rules, how a script is laid out,
+the helpers, every function your account can use with its arguments, every
+event, and the names of your scripts. Paste it into the chat before you ask
+for a script, then paste the answer into a new script and check it.
+
 | Keys | Does |
 |---|---|
 | Ctrl+S | Save this script |
