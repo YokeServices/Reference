@@ -858,6 +858,108 @@ local type = data.type_of(value)
 
 Returns `type` (string): Type.
 
+### project.add
+
+**Add to shared value.** Adds a number to a shared value, from zero when there is none. Two servers adding at once both count.
+
+Needs Shared project data: the graph or script must be in a project, and the server's owner needs the Shared project data experiment.
+
+```lua
+local result = project.add(key, by)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `key` | string | Name. |
+| `by` | number | By. Default: 1. |
+
+Returns a table with:
+
+- `value` (number): New value.
+- `revision` (number): Revision.
+
+### project.delete
+
+**Delete shared value.** Forgets a shared value on every server.
+
+Needs Shared project data.
+
+```lua
+local existed = project.delete(key)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `key` | string | Name. |
+
+Returns `existed` (boolean): Existed.
+
+### project.get
+
+**Get shared value.** Reads a value this project shares across every server of yours it is on.
+
+Needs Shared project data.
+
+```lua
+local result = project.get(key, default)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `key` | string | Name. |
+| `default` | any | Given when nothing is shared under that name. |
+
+Returns a table with:
+
+- `value` (any): Value.
+- `exists` (boolean): Exists.
+- `revision` (number): Goes up by one on every save; 0 when there is none. Give it to `project.set` as `expect` to save only if nobody saved in between.
+
+### project.keys
+
+**List shared values.** Names of shared values that start with a prefix, oldest change first. Give `since` (a unix time) for only what changed after it.
+
+Needs Shared project data.
+
+```lua
+local result = project.keys(prefix, since, limit)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `prefix` | string | Starts with. |
+| `since` | number | Since. Default: 0. |
+| `limit` | number | At most. Up to 500. Default: 100. |
+
+Returns a table with:
+
+- `keys` (list): Names.
+- `items` (list): key, revision and updated_at for each.
+- `latest` (number): The unix time of the newest one listed; give it as `since` next time.
+
+### project.set
+
+**Set shared value.** Saves a value every server of yours with this project can read. Give the revision you read to save only if no other server saved in between; otherwise it goes to Conflict.
+
+Needs Shared project data.
+
+```lua
+local result, branch = project.set(key, value, expect)
+```
+
+| Argument | Type | Notes |
+|---|---|---|
+| `key` | string | Name. |
+| `value` | any | Value. |
+| `expect` | number | If revision. Only save when the value is still at this revision (0: only when there is none). Leave at -1 to always save. Default: -1. |
+
+Returns a table with:
+
+- `saved` (boolean): Saved.
+- `revision` (number): Revision.
+
+Also returns which way it went: `"then"` or `"conflict"`.
+
 ## Charts: chart
 
 ### chart.create

@@ -178,6 +178,30 @@ and script. Without it, the value belongs to the graph the run is in (for a
 handler, the script's handlers). Values are visible and editable on the
 **Variables** tab.
 
+### Values shared between servers
+
+`vars` belong to one server. A script in a project can also keep values
+that every server of the same owner with that project reads and writes,
+for progress that follows a player from server to server. They need the
+Shared project data experiment. See
+[`project.get`, `project.set`, `project.add`, `project.delete` and `project.keys`](reference/lua-api.md#projectget).
+
+```lua
+-- In a kill handler: XP for the killer, on whichever server they are on.
+local key = "player:" .. event.killer_uid
+while true do
+    local cur = project.get(key, { xp = 0 })
+    local data = cur.value
+    data.xp = data.xp + 10
+    local result = project.set(key, data, cur.revision)
+    if result.saved then break end -- another server saved first: read again
+end
+```
+
+A key is 1 to 128 letters, numbers, `.`, `-`, `_` or `:`, and a value is at
+most 16 KB as JSON. For a plain counter, `project.add(key, 1)` is simpler
+and never conflicts.
+
 ## Calling the panel's functions
 
 ```lua
